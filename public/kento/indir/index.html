@@ -1,0 +1,49 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Get Kento Go</title>
+<meta name="description" content="Kento Go for iPhone, iPad and Android.">
+<meta name="robots" content="noindex">
+<link rel="icon" href="/favicon.svg">
+<link rel="canonical" href="https://rbkececi.com/kento/en/">
+<!--
+  Telefonlar buraya normalde HIC gelmiyor: vercel.json'daki yonlendirme
+  user-agent'a bakip dogrudan magazaya gonderiyor. Bu sayfa bilgisayar ve
+  masaustu kimligiyle gelen iPad icin (iPadOS Safari kendini Mac diye
+  tanitiyor); betik onu da App Store'a gonderiyor.
+-->
+<script>
+  (function () {
+    var ua = navigator.userAgent || '';
+    var ios = /iPhone|iPad|iPod/i.test(ua) ||
+      (/Macintosh/.test(ua) && navigator.maxTouchPoints > 1);
+    if (ios) location.replace('https://apps.apple.com/app/id6802888984');
+    else if (/Android/i.test(ua)) location.replace('https://play.google.com/store/apps/details?id=com.borakececi.offlinebadukai');
+  })();
+</script>
+<style>
+  :root { color-scheme: dark; --ink:#0f1e27; --ink2:#16303c; --paper:#f3ede1; --soft:#d9d3c7; --muted:#8fa3ad; --coral:#ff6b4a; }
+  body { margin:0; background:linear-gradient(180deg,#0b171e,var(--ink) 40%,var(--ink2)); color:var(--soft);
+         font:16px/1.65 -apple-system,'Segoe UI',Roboto,sans-serif; min-height:100vh; }
+  main { max-width:520px; margin:0 auto; padding:72px 20px; text-align:center; }
+  h1 { color:var(--paper); font-size:1.9rem; margin:.2em 0 .4em; }
+  .kicker { display:inline-block; width:40px; height:4px; background:var(--coral); border-radius:2px; }
+  .cta { display:block; background:var(--coral); color:var(--ink); font-weight:700; padding:14px 20px; border-radius:12px; text-decoration:none; margin:12px 0; }
+  .ghost { display:block; border:1px solid rgba(255,107,74,.6); color:var(--paper); padding:13px 18px; border-radius:12px; text-decoration:none; margin:12px 0; }
+  .fine { color:var(--muted); font-size:.92em; margin-top:2em; }
+  a { color:var(--coral); }
+</style>
+</head>
+<body>
+<main>
+<span class="kicker"></span>
+<h1>Kento Go</h1>
+<p>Go game recording and analysis, offline on your phone.</p>
+<a class="cta" href="https://apps.apple.com/app/id6802888984">App Store (iPhone, iPad)</a>
+<a class="ghost" href="https://play.google.com/store/apps/details?id=com.borakececi.offlinebadukai">Google Play (Android)</a>
+<p class="fine"><a href="/kento/en/">About Kento</a> · <a href="/kento/">Türkçe</a></p>
+</main>
+</body>
+</html>
