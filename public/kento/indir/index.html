@@ -2,17 +2,22 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Get Kento Go</title>
-<meta name="description" content="Kento Go for iPhone, iPad and Android.">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Kento Go</title>
+<meta name="description" content="Kento Go for iPhone, iPad and Android. Record your Go games and learn from your mistakes.">
 <meta name="robots" content="noindex">
-<link rel="icon" href="/favicon.svg">
-<link rel="canonical" href="https://rbkececi.com/kento/en/">
+<meta name="theme-color" content="#141615">
+<link rel="icon" href="/kento/indir/kento-icon.webp">
+<link rel="apple-touch-icon" href="/kento/indir/kento-icon.webp">
+<meta property="og:title" content="Kento Go">
+<meta property="og:description" content="Record your Go games and learn from your mistakes.">
+<meta property="og:image" content="https://rbkececi.com/kento/indir/kento-icon.webp">
 <!--
   Telefonlar buraya normalde HIC gelmiyor: vercel.json'daki yonlendirme
   user-agent'a bakip dogrudan magazaya gonderiyor. Bu sayfa bilgisayar ve
   masaustu kimligiyle gelen iPad icin (iPadOS Safari kendini Mac diye
   tanitiyor); betik onu da App Store'a gonderiyor.
+  Renkler ve yazi tipi uygulamadan (lib/theme/app_theme.dart, Cinzel).
 -->
 <script>
   (function () {
@@ -24,26 +29,122 @@
   })();
 </script>
 <style>
-  :root { color-scheme: dark; --ink:#0f1e27; --ink2:#16303c; --paper:#f3ede1; --soft:#d9d3c7; --muted:#8fa3ad; --coral:#ff6b4a; }
-  body { margin:0; background:linear-gradient(180deg,#0b171e,var(--ink) 40%,var(--ink2)); color:var(--soft);
-         font:16px/1.65 -apple-system,'Segoe UI',Roboto,sans-serif; min-height:100vh; }
-  main { max-width:520px; margin:0 auto; padding:72px 20px; text-align:center; }
-  h1 { color:var(--paper); font-size:1.9rem; margin:.2em 0 .4em; }
-  .kicker { display:inline-block; width:40px; height:4px; background:var(--coral); border-radius:2px; }
-  .cta { display:block; background:var(--coral); color:var(--ink); font-weight:700; padding:14px 20px; border-radius:12px; text-decoration:none; margin:12px 0; }
-  .ghost { display:block; border:1px solid rgba(255,107,74,.6); color:var(--paper); padding:13px 18px; border-radius:12px; text-decoration:none; margin:12px 0; }
-  .fine { color:var(--muted); font-size:.92em; margin-top:2em; }
-  a { color:var(--coral); }
+  @font-face {
+    font-family: 'Cinzel';
+    src: url('/kento/indir/cinzel.woff2') format('woff2');
+    font-weight: 400 900;
+    font-display: swap;
+  }
+  :root {
+    color-scheme: dark;
+    --top: #141615; --mid: #211F1A; --bottom: #38291A;
+    --parchment: #F0E3C7; --brass: #C79E61; --brass-deep: #A37340; --muted: #9E8F75;
+  }
+  * { box-sizing: border-box; }
+  html, body { height: 100%; }
+  body {
+    margin: 0;
+    color: var(--parchment);
+    font: 17px/1.6 -apple-system, 'Segoe UI', Roboto, sans-serif;
+    background:
+      radial-gradient(ellipse 70% 45% at 50% 0%, rgba(199,158,97,.22), transparent 70%),
+      linear-gradient(180deg, var(--top) 0%, var(--mid) 55%, var(--bottom) 100%);
+    background-attachment: fixed;
+    display: flex; align-items: center; justify-content: center;
+    overflow-x: hidden;
+  }
+  /* Arka planda soluk bir Go tahtasi izgarasi. */
+  body::before {
+    content: ''; position: fixed; inset: 0; pointer-events: none;
+    background-image:
+      linear-gradient(rgba(199,158,97,.07) 1px, transparent 1px),
+      linear-gradient(90deg, rgba(199,158,97,.07) 1px, transparent 1px);
+    background-size: 44px 44px;
+    background-position: center center;
+    -webkit-mask-image: radial-gradient(ellipse 60% 55% at 50% 45%, #000 20%, transparent 75%);
+            mask-image: radial-gradient(ellipse 60% 55% at 50% 45%, #000 20%, transparent 75%);
+  }
+  main {
+    position: relative; width: 100%; max-width: 560px;
+    padding: 56px 24px 40px; text-align: center;
+  }
+  .icon {
+    width: 148px; height: 148px; border-radius: 34px; display: block; margin: 0 auto 28px;
+    box-shadow: 0 0 0 1px rgba(199,158,97,.45), 0 18px 50px rgba(0,0,0,.55), 0 0 70px rgba(199,158,97,.25);
+  }
+  h1 {
+    font-family: 'Cinzel', serif; font-weight: 800; font-size: 3.1rem; line-height: 1.05;
+    letter-spacing: .08em; margin: 0 0 14px;
+    background: linear-gradient(180deg, #F2D7A2 0%, var(--brass) 55%, var(--brass-deep) 100%);
+    -webkit-background-clip: text; background-clip: text; color: transparent;
+  }
+  .rule {
+    width: 120px; height: 1px; margin: 0 auto 22px;
+    background: linear-gradient(90deg, transparent, var(--brass), transparent);
+  }
+  .lead { font-size: 1.15rem; margin: 0 auto 10px; max-width: 30em; }
+  .sub { color: var(--muted); margin: 0 auto 34px; max-width: 30em; }
+  .stores {
+    display: flex; flex-wrap: wrap; gap: 14px 18px; align-items: center; justify-content: center;
+  }
+  .stores a {
+    display: inline-flex; align-items: center; justify-content: center;
+    border-radius: 12px; transition: transform .15s ease, filter .15s ease;
+  }
+  .stores a:hover { transform: translateY(-2px); filter: drop-shadow(0 8px 18px rgba(0,0,0,.5)); }
+  .stores a:focus-visible { outline: 2px solid var(--brass); outline-offset: 4px; }
+  .appstore img { height: 58px; display: block; }
+  /* Google'in rozeti kendi icinde bos kenar tasiyor: ayni gorunur boy
+     icin daha buyuk ciziliyor, kenar payi negatif marjla yeniyor. */
+  .play img { height: 86px; display: block; margin: -14px -12px; }
+  .points {
+    display: flex; flex-wrap: wrap; justify-content: center; gap: 10px; margin: 36px 0 0; padding: 0; list-style: none;
+  }
+  .points li {
+    font-size: .9rem; color: var(--parchment);
+    border: 1px solid rgba(199,158,97,.35); background: rgba(199,158,97,.07);
+    padding: 6px 14px; border-radius: 999px;
+  }
+  footer { margin-top: 40px; font-size: .9rem; color: var(--muted); }
+  footer a { color: var(--brass); text-decoration: none; }
+  footer a:hover { text-decoration: underline; }
+  @media (max-width: 420px) {
+    h1 { font-size: 2.5rem; }
+    .icon { width: 124px; height: 124px; border-radius: 28px; }
+  }
 </style>
 </head>
 <body>
 <main>
-<span class="kicker"></span>
-<h1>Kento Go</h1>
-<p>Go game recording and analysis, offline on your phone.</p>
-<a class="cta" href="https://apps.apple.com/app/id6802888984">App Store (iPhone, iPad)</a>
-<a class="ghost" href="https://play.google.com/store/apps/details?id=com.borakececi.offlinebadukai">Google Play (Android)</a>
-<p class="fine"><a href="/kento/en/">About Kento</a> · <a href="/kento/">Türkçe</a></p>
+  <img class="icon" src="/kento/indir/kento-icon.webp" alt="Kento Go" width="148" height="148">
+  <h1>KENTO GO</h1>
+  <div class="rule"></div>
+  <p class="lead" data-tr="Go maçlarını kaydet, hatalarından öğren.">Record your Go games and learn from your mistakes.</p>
+  <p class="sub" data-tr="KataGo analizi internetsiz, doğrudan telefonunda.">KataGo analysis, offline, right on your phone.</p>
+  <div class="stores">
+    <a class="appstore" href="https://apps.apple.com/app/id6802888984">
+      <img src="/kento/indir/app-store.svg" alt="Download on the App Store">
+    </a>
+    <a class="play" href="https://play.google.com/store/apps/details?id=com.borakececi.offlinebadukai">
+      <img src="/kento/indir/google-play.png" alt="Get it on Google Play">
+    </a>
+  </div>
+  <ul class="points">
+    <li data-tr="Fotoğraftan kayıt">Record from a photo</li>
+    <li data-tr="OGS ve Fox'tan çek">Import from OGS &amp; Fox</li>
+    <li data-tr="Hatalarından problem">Problems from your mistakes</li>
+  </ul>
+  <footer>
+    <a href="/kento/en/" data-tr-href="/kento/" data-tr="Kento hakkında">About Kento</a>
+  </footer>
 </main>
+<script>
+  // Turkce tarayicida Turkce metin.
+  if ((navigator.language || '').toLowerCase().indexOf('tr') === 0) {
+    document.documentElement.lang = 'tr';
+    document.querySelectorAll('[data-tr]').forEach(function (el) { el.textContent = el.getAttribute('data-tr'); });
+    document.querySelectorAll('[data-tr-href]').forEach(function (el) { el.setAttribute('href', el.getAttribute('data-tr-href')); });
+  }
+</script>
 </body>
 </html>
