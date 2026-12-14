@@ -31,7 +31,7 @@
   ],
   "redirects": [
     {
-      "source": "/kento/:slug(indir|get)/?",
+      "source": "/kento/indir",
       "has": [
         {
           "type": "header",
@@ -43,7 +43,43 @@
       "permanent": false
     },
     {
-      "source": "/kento/:slug(indir|get)/?",
+      "source": "/kento/indir/",
+      "has": [
+        {
+          "type": "header",
+          "key": "user-agent",
+          "value": ".*(iPhone|iPad|iPod).*"
+        }
+      ],
+      "destination": "https://apps.apple.com/app/id6802888984",
+      "permanent": false
+    },
+    {
+      "source": "/kento/get",
+      "has": [
+        {
+          "type": "header",
+          "key": "user-agent",
+          "value": ".*(iPhone|iPad|iPod).*"
+        }
+      ],
+      "destination": "https://apps.apple.com/app/id6802888984",
+      "permanent": false
+    },
+    {
+      "source": "/kento/get/",
+      "has": [
+        {
+          "type": "header",
+          "key": "user-agent",
+          "value": ".*(iPhone|iPad|iPod).*"
+        }
+      ],
+      "destination": "https://apps.apple.com/app/id6802888984",
+      "permanent": false
+    },
+    {
+      "source": "/kento/indir",
       "has": [
         {
           "type": "header",
@@ -55,7 +91,48 @@
       "permanent": false
     },
     {
-      "source": "/kento/get/?",
+      "source": "/kento/indir/",
+      "has": [
+        {
+          "type": "header",
+          "key": "user-agent",
+          "value": ".*Android.*"
+        }
+      ],
+      "destination": "https://play.google.com/store/apps/details?id=com.borakececi.offlinebadukai",
+      "permanent": false
+    },
+    {
+      "source": "/kento/get",
+      "has": [
+        {
+          "type": "header",
+          "key": "user-agent",
+          "value": ".*Android.*"
+        }
+      ],
+      "destination": "https://play.google.com/store/apps/details?id=com.borakececi.offlinebadukai",
+      "permanent": false
+    },
+    {
+      "source": "/kento/get/",
+      "has": [
+        {
+          "type": "header",
+          "key": "user-agent",
+          "value": ".*Android.*"
+        }
+      ],
+      "destination": "https://play.google.com/store/apps/details?id=com.borakececi.offlinebadukai",
+      "permanent": false
+    },
+    {
+      "source": "/kento/get",
+      "destination": "/kento/indir/",
+      "permanent": false
+    },
+    {
+      "source": "/kento/get/",
       "destination": "/kento/indir/",
       "permanent": false
     }
