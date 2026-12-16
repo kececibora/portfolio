@@ -37,7 +37,7 @@
 <h2>Kısaca</h2>
 <p>Kento çevrimdışı çalışır. Yapay zekâ analizi telefonunuzun kendi işlemcisinde yapılır; maçlarınız, analizleriniz ve fotoğraflarınız <strong>cihazınızda durur</strong>. Reklam ve kullanım takibi yoktur.</p>
 <p>İnternete çıkan işler şunlardır:</p>
-<ul><li><strong>Bulut:</strong> giriş yapıp bir maç yüklerseniz o maç Firebase hesabımızda saklanır (1.2).</li><li><strong>Hata raporları:</strong> uygulama hata verirse göndermek isteyip istemediğiniz sorulur; yalnızca &quot;Gönder&quot; derseniz gider (1.3).</li><li><strong>Tanıma fotoğrafları:</strong> yalnızca siz &quot;Gönder&quot;e dokunursanız (1.5).</li><li><strong>OGS ve Fox:</strong> maçlarınızı getirmek için yazdığınız kullanıcı adı o siteye gider (1.6).</li><li><strong>Bağlantıdan açma ve pro maçlar:</strong> dosya, bulunduğu sunucudan indirilir (1.7).</li></ul>
+<ul><li><strong>Bulut:</strong> giriş yapıp bir maç yüklerseniz o maç Firebase hesabımızda saklanır (1.2).</li><li><strong>Hata raporları:</strong> uygulama hata verirse göndermek isteyip istemediğiniz sorulur; yalnızca &quot;Gönder&quot; derseniz gider (1.3).</li><li><strong>Tanıma fotoğrafları:</strong> yalnızca siz &quot;Gönder&quot;e dokunursanız (1.5).</li><li><strong>OGS, Fox ve KGS:</strong> maçlarınızı getirmek için yazdığınız bilgiler o siteye gider (1.6).</li><li><strong>Bağlantıdan açma ve pro maçlar:</strong> dosya, bulunduğu sunucudan indirilir (1.7).</li></ul>
 <hr>
 <h2>1. Hangi verileri işliyoruz</h2>
 <h3>1.1 Cihazınızda kalan, bize ulaşmayan veriler</h3>
@@ -47,7 +47,7 @@
 <tr><td>Analiz sonuçları ve hata alıştırmaları</td><td>Tekrar hesaplamamak, ilerlemenizi göstermek</td><td>Cihazın uygulama klasörü</td></tr>
 <tr><td>Yarım kalan canlı kayıt (hamleler ve tahtanın köşeleri)</td><td>Uygulama kapanırsa kaydı sürdürmek</td><td>Cihazın uygulama klasörü</td></tr>
 <tr><td>Maç videosu</td><td>Hamleleri okumak ve sonradan doğrulamak</td><td>Yalnızca &quot;Kaynak videoyu sakla&quot; işaretliyse, maçla birlikte cihazda</td></tr>
-<tr><td>OGS ve Fox kullanıcı adınız</td><td>Her seferinde yazmamanız için</td><td>Cihaz tercihleri (bkz. 1.6)</td></tr>
+<tr><td>OGS, Fox ve KGS kullanıcı adınız</td><td>Her seferinde yazmamanız için</td><td>Cihaz tercihleri (bkz. 1.6)</td></tr>
 <tr><td>Ayarlar (dil, ses, gösterim)</td><td>Tercihlerinizi hatırlamak</td><td>Cihaz tercihleri</td></tr>
 <tr><td>Günlük analiz sayacı</td><td>Ücretsiz hakkı takip etmek</td><td>Cihazın uygulama klasörü</td></tr>
 <tr><td>Ana ekran bileşeni (eklerseniz)</td><td>Maçınızı ana ekranda göstermek</td><td>Cihazda, uygulamanın bileşen klasörü</td></tr>
@@ -90,8 +90,8 @@
 <p><strong>Kişi görünen fotoğraflar gönderilmez.</strong> Göndermeden önce cihazda yüz kontrolü yapılır; bir yüz bulunursa fotoğraf cihazdan çıkmaz ve size söylenir. Bu kontrol kimlik tanımaz, yalnızca yüz olup olmadığına bakar. Android&#x27;de bunu Google&#x27;ın ML Kit kütüphanesi yapar: fotoğraf Google&#x27;a gitmez, ancak kütüphane Google&#x27;a cihaz ve uygulama bilgisi, çalışma süresi gibi teknik ölçümler ve kuruluma özel bir kimlik gönderir. iPhone&#x27;da Apple&#x27;ın cihaz içi aracı kullanılır.</p>
 <p><strong>Tahta görünmeyen fotoğraflar da gönderilmez.</strong> Bu kontrol de cihazda, gönderimden önce yapılır.</p>
 <p>Fotoğraflar yalnızca tahta tanımayı geliştirmek için kullanılır. Geliştirici her fotoğrafı elle inceler; inceleme bitince fotoğraf buluttan silinir ve yalnızca geliştiricinin kendi eğitim kümesinde kalır. Kişi görünen bir fotoğraf gözden kaçıp gelirse eğitim kümesine alınmadan silinir.</p>
-<h3>1.6 OGS ve Fox&#x27;tan maç getirirseniz</h3>
-<p>Bu özellik isteğe bağlıdır. Kullanıcı adınızı yazıp &quot;Maçları getir&quot;e dokunduğunuzda telefonunuz doğrudan ilgili siteye bağlanır; bilgiler bizim sunucumuzdan geçmez ve bize ulaşmaz. Şifreniz istenmez.</p>
+<h3>1.6 OGS, Fox ve KGS&#x27;ten maç getirirseniz</h3>
+<p>Bu özellik isteğe bağlıdır. Kullanıcı adınızı yazıp &quot;Maçları getir&quot;e dokunduğunuzda telefonunuz doğrudan ilgili siteye bağlanır; bilgiler bizim sunucumuzdan geçmez ve bize ulaşmaz. OGS ve Fox için şifre istenmez.</p>
 <table>
 <tr><th>site</th><th>siteye giden veri</th><th>site nerede</th></tr>
 <tr><td>OGS (online-go.com)</td><td>Yazdığınız kullanıcı adı, IP adresiniz</td><td>Yurt dışında</td></tr>
@@ -100,6 +100,7 @@
 <p>Sitenin cevabı, yani herkese açık maç kayıtları ve rakiplerinizin kullanıcı adları, yalnızca cihazınızda saklanır. Siteler kendilerine gelen isteği kendi gizlilik kurallarına göre işler.</p>
 <p><strong>OGS&#x27;ye kendiliğinden bakma:</strong> OGS adınızı bir kez kaydettiyseniz Kento, uygulamayı açtığınızda yeni maçınız olup olmadığını OGS&#x27;ye sorar (en fazla 30 dakikada bir). Fox&#x27;a kendiliğinden sorulmaz; Fox ekranını açtığınızda kayıtlı adla liste yenilenir.</p>
 <p><strong>Durdurmak için</strong> Online maçlarım ekranında kullanıcı adının yanındaki silme düğmesine dokunun.</p>
+<p><strong>KGS (gokgs.com):</strong> KGS, maç listesini yalnızca giriş yapanlara verir. Bu yüzden kullanıcı adınızı ve şifrenizi de yazarsınız. İkisi, IP adresinizle birlikte telefonunuzdan doğrudan KGS&#x27;e gider; bize ulaşmaz. Şifreniz cihaza kaydedilmez ve uygulama kapanınca unutulur; kullanıcı adınız diğer sitelerdeki gibi cihazda hatırlanır. KGS&#x27;e yalnızca siz &quot;Maçları getir&quot;e dokunduğunuzda ya da şifrenizi yazdıktan sonra KGS ekranını yeniden açtığınızda bağlanılır. İndirdiğiniz maç dosyasında maç içi sohbet de olabilir.</p>
 <h3>1.7 Bağlantıdan açma ve pro maçlar</h3>
 <ul><li><strong>Bağlantıdan aç:</strong> yapıştırdığınız adresin sunucusuna bağlanılır; o sunucu IP adresinizi görür.</li><li><strong>Pro maç arşivi:</strong> paketler bizim Firebase Hosting adresimizden indirilir. Google, kötüye kullanımı önlemek için IP adreslerini birkaç ay tutar. Kim olduğunuza dair bir bilgi gönderilmez.</li></ul>
 <h3>1.8 Bize yazarsanız</h3>
@@ -125,7 +126,7 @@
 <tr><td>Hata raporları (1.3)</td><td>m. 5/1: açık rıza (her rapor için ayrı)</td><td>m. 6/1-a: rıza</td></tr>
 <tr><td>Satın almanın doğrulanması (1.4)</td><td>m. 5/2-c: sözleşme</td><td>m. 6/1-b: sözleşme</td></tr>
 <tr><td>Tanıma fotoğrafları (1.5)</td><td>m. 5/1: açık rıza (her fotoğraf için ayrı)</td><td>m. 6/1-a: rıza</td></tr>
-<tr><td>OGS, Fox, bağlantı ve pro maçlar (1.6, 1.7)</td><td>m. 5/2-c: istediğiniz hizmetin sunulması</td><td>m. 6/1-b: sözleşme</td></tr>
+<tr><td>OGS, Fox, KGS, bağlantı ve pro maçlar (1.6, 1.7)</td><td>m. 5/2-c: istediğiniz hizmetin sunulması</td><td>m. 6/1-b: sözleşme</td></tr>
 <tr><td>Yazışmalar (1.8)</td><td>m. 5/2-f: meşru menfaat</td><td>m. 6/1-f: meşru menfaat</td></tr>
 </table>
 <p>Rıza vermemeniz uygulamayı kullanmanızı etkilemez. Rızanızı geri almanız, o ana kadar yapılan işlemleri hukuka aykırı hâle getirmez.</p>
@@ -140,9 +141,10 @@
 <tr><td>Google (ML Kit, yalnızca Android)</td><td>Yüz kontrolünün teknik ölçümleri</td><td>ABD ve Google&#x27;ın veri merkezi bulunan diğer ülkeler</td></tr>
 <tr><td>OGS (online-go.com)</td><td>Sizin istediğiniz maç listesi</td><td>Yurt dışında</td></tr>
 <tr><td>Fox (foxwq.com)</td><td>Sizin istediğiniz maç listesi</td><td>Çin</td></tr>
+<tr><td>KGS (gokgs.com)</td><td>KGS girişiniz ve sizin istediğiniz maç listesi</td><td>Yurt dışında</td></tr>
 <tr><td>Apple App Store / Google Play</td><td>Satın alma</td><td>Mağazanın kendi koşullarına göre</td></tr>
 </table>
-<p>Firebase&#x27;de Google bizim adımıza veri işler. OGS, Fox ve mağazalar kendi kurallarına göre hareket eden ayrı kuruluşlardır. Bu ülkelerin veri koruma kuralları Türkiye&#x27;dekinden ya da Avrupa&#x27;dakinden farklı olabilir. Fox&#x27;u ya da OGS&#x27;yi kullanmak istemezseniz maçlarınızı SGF dosyası olarak da açabilirsiniz.</p>
+<p>Firebase&#x27;de Google bizim adımıza veri işler. OGS, Fox, KGS ve mağazalar kendi kurallarına göre hareket eden ayrı kuruluşlardır. Bu ülkelerin veri koruma kuralları Türkiye&#x27;dekinden ya da Avrupa&#x27;dakinden farklı olabilir. Bu siteleri kullanmak istemezseniz maçlarınızı SGF dosyası olarak da açabilirsiniz.</p>
 <p>Bunların dışında verilerinizi yalnızca yasal olarak zorunluysak yetkili kurumlarla paylaşırız.</p>
 <hr>
 <h2>6. Verileriniz ne kadar saklanıyor</h2>
@@ -168,7 +170,7 @@
 <p>Uygulama 13 yaş altındaki çocuklara yönelik değildir ve bilerek onlardan veri toplamaz. Çocuğunuzun bize veri gönderdiğini düşünüyorsanız yazın, silelim.</p>
 <hr>
 <h2>9. Hizmet sağlayıcıların kendi metinleri</h2>
-<ul><li>Google Firebase: <a href="https://firebase.google.com/support/privacy">https://firebase.google.com/support/privacy</a></li><li>Google ML Kit: <a href="https://developers.google.com/ml-kit/terms">https://developers.google.com/ml-kit/terms</a></li><li>OGS: <a href="https://online-go.com">https://online-go.com</a></li><li>Fox: <a href="https://www.foxwq.com">https://www.foxwq.com</a></li><li>Apple: <a href="https://www.apple.com/legal/privacy/">https://www.apple.com/legal/privacy/</a></li><li>Google: <a href="https://policies.google.com/privacy">https://policies.google.com/privacy</a></li></ul>
+<ul><li>Google Firebase: <a href="https://firebase.google.com/support/privacy">https://firebase.google.com/support/privacy</a></li><li>Google ML Kit: <a href="https://developers.google.com/ml-kit/terms">https://developers.google.com/ml-kit/terms</a></li><li>OGS: <a href="https://online-go.com">https://online-go.com</a></li><li>Fox: <a href="https://www.foxwq.com">https://www.foxwq.com</a></li><li>KGS: <a href="https://www.gokgs.com">https://www.gokgs.com</a></li><li>Apple: <a href="https://www.apple.com/legal/privacy/">https://www.apple.com/legal/privacy/</a></li><li>Google: <a href="https://policies.google.com/privacy">https://policies.google.com/privacy</a></li></ul>
 <hr>
 <h2>10. Değişiklikler</h2>
 <p>Bu politika değişirse güncel sürüm bu adreste yayımlanır ve &quot;son güncelleme&quot; tarihi değişir. Önemli bir değişiklikte uygulama içinde bilgilendirme yapılır.</p>
