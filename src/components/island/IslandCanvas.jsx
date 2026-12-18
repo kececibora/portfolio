@@ -22,6 +22,7 @@ export default function IslandCanvas({ copy, reduce, onReady, onError }) {
   const markerRefs = useRef({})
   const cardRef = useRef(null)
   const activeRef = useRef(null)
+  const sideRef = useRef({ key: null, side: 'above' })
   const [active, setActiveState] = useState(null)
 
   const layers = copy.layers
@@ -49,18 +50,43 @@ export default function IslandCanvas({ copy, reduce, onReady, onError }) {
       const a = scene.anchor(key)
       if (!a) return
       const W = wrap.clientWidth
+      const H = wrap.clientHeight
       const cw = card.offsetWidth
       const ch = card.offsetHeight
-      const gap = key === 'core' ? 10 : 34
-      const H = wrap.clientHeight
-      let x = Math.min(Math.max(a.x - cw / 2, 10), W - cw - 10)
-      let y = a.y - ch - gap
-      if (y < 8) {
-        // Üstte yer yoksa nesneyi örtmemek için yana aç.
-        x = a.x > W / 2 ? a.x - cw - 22 : a.x + 22
-        x = Math.min(Math.max(x, 10), W - cw - 10)
-        y = Math.min(Math.max(a.y - 14, 8), H - ch - 8)
+      const clampX = (x) => Math.min(Math.max(x, 8), W - cw - 8)
+      const clampY = (y) => Math.min(Math.max(y, 8), H - ch - 8)
+      const g = key === 'core' ? 10 : 30
+      if (card.dataset.key !== key) return // içerik henüz çizilmedi
+      const pts = scene.avoid()
+      // "alt" seçeneği nesnenin tabanının altından başlar, kendi nesnesini örtmez
+      const baseY = Math.max(a.y, ...pts.filter((p) => p.key === key).map((p) => p.y))
+      const rect = {
+        above: () => [clampX(a.x - cw / 2), a.y - ch - g],
+        below: () => [clampX(a.x - cw / 2), baseY + 16],
+        left: () => [a.x - cw - 20, clampY(a.y - ch / 2 + 6)],
+        right: () => [a.x + 20, clampY(a.y - ch / 2 + 6)],
       }
+      // Yön, kart açıldığında bir kez seçilir (her karede sıçramasın): taşmayan ve en az nesne örten yan.
+      if (sideRef.current.key !== key) {
+        for (const k of LAYER_KEYS) if (k !== key) pts.push({ key: k, ...scene.anchor(k) })
+        let best = 'above'
+        let bestScore = Infinity
+        for (const [side, fn] of Object.entries(rect)) {
+          const [x, y] = fn()
+          const out = x < 4 || y < 4 || x + cw > W - 4 || y + ch > H - 4
+          let score = out ? 100 : 0
+          for (const p of pts) if (p.x > x - 10 && p.x < x + cw + 10 && p.y > y - 10 && p.y < y + ch + 10) score += p.key === key ? 3 : 1
+          score += { above: 0, below: 0.3, left: 0.5, right: 0.5 }[side]
+          if (score < bestScore) {
+            bestScore = score
+            best = side
+          }
+        }
+        sideRef.current = { key, side: best }
+      }
+      let [x, y] = rect[sideRef.current.side]()
+      x = clampX(x)
+      y = clampY(y)
       card.style.transform = `translate3d(${x.toFixed(1)}px, ${y.toFixed(1)}px, 0)`
     }
   }, [])
@@ -205,8 +231,9 @@ export default function IslandCanvas({ copy, reduce, onReady, onError }) {
 
       <div
         ref={cardRef}
+        data-key={active || ''}
         aria-hidden="true"
-        className={`island-card pointer-events-none absolute left-0 top-0 z-20 w-[196px] rounded-xl border border-line/90 bg-ink/90 p-3 backdrop-blur-md ${shown ? 'is-open' : ''}`}
+        className={`island-card pointer-events-none absolute left-0 top-0 z-20 w-[172px] rounded-xl border border-line/90 bg-ink/90 px-3 py-2.5 backdrop-blur-md ${shown ? 'is-open' : ''}`}
       >
         {shown && (
           <>

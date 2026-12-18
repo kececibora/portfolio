@@ -99,8 +99,7 @@ export function ArchitectureMap({ copy, facts }) {
     return () => clearTimeout(id)
   }, [phase])
 
-  const fail = (err) => {
-    if (err) console.warn('[island] durağan şemaya dönüldü:', err)
+  const fail = () => {
     setPhase('failed')
     setSchemaGone(false)
   }

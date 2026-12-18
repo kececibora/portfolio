@@ -7,6 +7,7 @@ import {
   BufferAttribute,
   BufferGeometry,
   CanvasTexture,
+  CircleGeometry,
   Color,
   ConeGeometry,
   CylinderGeometry,
@@ -51,24 +52,22 @@ const PALETTE = {
     metal: '#b4c2d1', metalDark: '#3d4b5f', arm: '#eef2f6',
     pcb: '#1d5560', pin: '#26323f',
     cloud: '#ffffff', tree0: '#3a7a80', tree1: '#2e6870', trunk: '#6b7a8d',
-    crane: '#dfe6ee',
     // ışıklı (aydınlatılmayan) parçalar
     glass: '#a7dde5', screen: '#d5f1f4', ui: '#0c8494', ui2: '#6a4fd6',
-    slot: '#4fc3d2', uiSoft: '#9fd8e0', trace: '#7fd3dd', conduit: '#8fcbd3', pulse: '#6a4fd6',
+    slot: '#4fc3d2', uiSoft: '#9fd8e0', pane: '#c4e3e9', monitor: '#1e2d40', trace: '#7fd3dd', conduit: '#8fcbd3', pulse: '#6a4fd6',
   },
   dark: {
-    top0: '#2a3748', top1: '#253141', top2: '#2f3d4f',
-    edge: '#1c2533',
-    rock0: '#131a25', rock1: '#10161f', rock2: '#0d121a',
-    plaza: '#354253', plinth: '#384557', stone: '#3a4657',
-    wall: '#44526a', roof: '#151c27', frame: '#101620', dark: '#0f141c',
+    top0: '#4a5b74', top1: '#44546c', top2: '#51637d',
+    edge: '#334157',
+    rock0: '#253046', rock1: '#1f293c', rock2: '#1a2233',
+    plaza: '#5b6b84', plinth: '#5a6a82', stone: '#66768f',
+    wall: '#6a7b95', roof: '#151c27', frame: '#101620', dark: '#1a2230',
     accent: '#1fb7cf', accent2: '#7d61f2',
-    metal: '#66778d', metalDark: '#202a38', arm: '#9aa7b8',
+    metal: '#66778d', metalDark: '#202a38', arm: '#c3cedc',
     pcb: '#16505c', pin: '#0b1017',
-    cloud: '#526179', tree0: '#2a6570', tree1: '#21535d', trunk: '#3a4656',
-    crane: '#5a6a7f',
+    cloud: '#b4c4dc', tree0: '#3f8f9a', tree1: '#327985', trunk: '#56657a',
     glass: '#8eeaff', screen: '#0e3a46', ui: '#3fe0ff', ui2: '#9d85ff',
-    slot: '#3fe0ff', uiSoft: '#1d6b7c', trace: '#2bc4dc', conduit: '#1c7486', pulse: '#a08bff',
+    slot: '#3fe0ff', uiSoft: '#3aa6bd', pane: '#2f7f93', monitor: '#0a1822', trace: '#2bc4dc', conduit: '#1c7486', pulse: '#a08bff',
   },
 }
 const ROLES = Object.keys(PALETTE.light)
@@ -76,7 +75,7 @@ const RI = Object.fromEntries(ROLES.map((r, i) => [r, i]))
 
 const LIGHTS = {
   light: { sky: '#ffffff', ground: '#aebdcc', hemi: 1.75, sun: '#fff8ef', sunI: 2.1, rim: '#e6f4ff', rimI: 0.5, glow: 0, point: 0, led: ['#0a7d8c', '#29c7da'] },
-  dark: { sky: '#6f83a8', ground: '#0a0e15', hemi: 1.75, sun: '#b3c8ff', sunI: 1.3, rim: '#5fdcff', rimI: 1.6, glow: 1, point: 3.2, led: ['#0b4450', '#7ff0ff'] },
+  dark: { sky: '#6f83a8', ground: '#1a2236', hemi: 2.0, sun: '#b3c8ff', sunI: 1.35, rim: '#5fdcff', rimI: 1.6, glow: 1, point: 3.2, led: ['#0b4450', '#7ff0ff'] },
 }
 
 // ------------------------------------------------------------------ geometri yardımcıları
@@ -171,20 +170,6 @@ function roundedRect(w, h, r) {
   return s
 }
 
-// Dik kesitli üçgen prizma (testere dişi çatı): z0..z0+d arası, ön yüz (+z) dik, eğim arkaya iner.
-function toothGeo(w, d, h) {
-  const s = new Shape()
-  // şekil (u, v) = (-z, y); rotateY(π/2) sonrası u → -z olur
-  s.moveTo(0, 0)
-  s.lineTo(-d, 0)
-  s.lineTo(-d, h)
-  s.closePath()
-  const g = new ExtrudeGeometry(s, { depth: w, bevelEnabled: false, curveSegments: 1 })
-  g.rotateY(Math.PI / 2)
-  g.translate(-w / 2, 0, 0)
-  return g
-}
-
 // İki nokta arasında ince çubuk
 function rod(a, b, r, role, seg = 5) {
   const dir = new Vector3().subVectors(b, a)
@@ -200,21 +185,23 @@ function rod(a, b, r, role, seg = 5) {
 function cloudGeo(seed, scale = 1) {
   const r = rng(seed)
   const puffs = [
-    [0, 0, 0, 0.5],
-    [0.46, -0.06, 0.05, 0.36],
-    [-0.44, -0.08, -0.03, 0.34],
-    [0.12, 0.14, -0.16, 0.34],
-    [-0.12, -0.04, 0.2, 0.3],
+    [0, 0.02, 0, 0.46],
+    [0.5, -0.06, 0.04, 0.36],
+    [-0.5, -0.07, -0.02, 0.34],
+    [0.86, -0.12, -0.02, 0.24],
+    [-0.84, -0.12, 0.03, 0.22],
+    [0.16, 0.1, -0.18, 0.3],
+    [-0.18, -0.06, 0.2, 0.3],
   ]
   return merge(
     puffs.map(([x, y, z, s]) =>
-      P(new IcosahedronGeometry(s * scale, 0), 'cloud', {
+      P(new IcosahedronGeometry(s * scale, 1), 'cloud', {
         x: x * scale,
         y: y * scale,
         z: z * scale,
         ry: r() * 3,
-        rx: r() * 0.5,
-        sy: 0.72,
+        rx: r() * 0.3,
+        sy: 0.58,
       }),
     ),
   )
@@ -309,7 +296,7 @@ const LAYER_POS = {
   backend: { x: 2.7, z: -1.15, ry: -0.34 },
   automation: { x: -1.95, z: 1.85, ry: 0.55, s: 1.05 },
   device: { x: 1.85, z: 1.95, ry: -0.22, s: 1.18 },
-  core: { x: 0, z: -0.25, ry: 0 },
+  core: { x: 0, z: -0.25, ry: 0, s: 1.12 },
 }
 
 export function createIslandScene({ canvas, theme = 'light', reduced = false, mobile = false, onFrame, onReady }) {
@@ -344,8 +331,9 @@ export function createIslandScene({ canvas, theme = 'light', reduced = false, mo
 
   const matSolid = new MeshLambertMaterial({ vertexColors: true, flatShading: true })
   const matGlow = new MeshBasicMaterial({ vertexColors: true, toneMapped: false })
+  const matCloud = new MeshLambertMaterial({ vertexColors: true, flatShading: true, transparent: true, opacity: 1, depthWrite: false })
   const geos = [] // tema değişince boyanacak geometriler
-  const disposables = [matSolid, matGlow]
+  const disposables = [matSolid, matGlow, matCloud]
 
   function mesh(geo, glow = false, cast = true) {
     geos.push(geo)
@@ -368,18 +356,15 @@ export function createIslandScene({ canvas, theme = 'light', reduced = false, mo
   for (const [x, z, s, seed] of [
     [-3.55, 0.25, 1, 1],
     [-3.2, 0.78, 0.78, 2],
-    [3.6, 0.15, 0.95, 3],
-    [3.3, -0.55, 0.7, 4],
     [0.15, 2.95, 0.62, 5],
     [3.05, 1.25, 0.66, 7],
-    [-1.05, -2.75, 0.8, 6],
   ]) ground.push(...treeGeo(x, z, s, seed))
   for (const [x, z, s, ry] of [
     [-0.6, 2.95, 0.15, 0.4],
     [-0.38, 3.08, 0.09, 1.2],
     [3.65, 1.0, 0.13, 0.7],
     [-3.7, -0.5, 0.12, 2.1],
-    [1.55, -2.75, 0.14, 0.2],
+    [-2.0, -2.55, 0.13, 0.2],
   ]) ground.push(P(new DodecahedronGeometry(s, 0), 'stone', { x, z, y: s * 0.45, ry, sy: 0.7 }))
   island.add(mesh(merge(ground), false, true))
 
@@ -500,6 +485,7 @@ export function createIslandScene({ canvas, theme = 'light', reduced = false, mo
     inner.add(mesh(merge(glow), true))
     halo(inner, 0, 0.75, 0.45, 1.6, '#3fe0ff', 0.4)
     cloudSmall = mesh(cloudGeo(7, 0.82), false, false)
+    cloudSmall.material = matCloud
     cloudSmall.position.set(0, 2.45, 0)
     inner.add(cloudSmall)
     tetherPacket = new Mesh(pulseGeo, matGlow)
@@ -578,87 +564,177 @@ export function createIslandScene({ canvas, theme = 'light', reduced = false, mo
     ledHalo = halo(inner, 0.47, 0.92, 0.26, 0.9, '#3fe0ff', 1)
   }
 
-  // Merkez: testere dişi çatılı küçük atölye, ışıklı pencereler
+  // Merkez: yazılımcının stüdyosu. Düz çatılı sade yapı, büyük ön camın ardında ışıklı ekranlar, çatıda çanak anten.
   let corePoint
   {
-    const inner = layerGroup('core', [1.9, 1.5, 1.5], 1.7, 1.38)
-    const W = 1.64
-    const D = 1.16
-    const H = 0.9
+    const inner = layerGroup('core', [1.8, 1.5, 1.4], 1.62, 1.38)
+    const W = 1.5
+    const D = 1.08
+    const H = 0.86
+    const B = 0.13 // zemin kotu
+    const fz = D / 2
     const solid = [
       P(cyl(1.34, 1.38, 0.03, 14), 'plaza', { y: 0.015 }),
-      P(box(1.9, 0.1, 1.42), 'plinth', { y: 0.08 }),
-      P(box(W, H, D), 'wall', { y: 0.13 + H / 2 }),
-      P(box(W + 0.04, 0.05, D + 0.04), 'accent', { y: 0.13 + H }),
-      // kapı ve sundurma
-      P(box(0.28, 0.5, 0.02), 'dark', { x: 0.52, y: 0.13 + 0.25, z: D / 2 + 0.01 }),
-      P(box(0.44, 0.03, 0.18), 'accent', { x: 0.52, y: 0.13 + 0.58, z: D / 2 + 0.09 }),
-      // pencere kasası
-      P(box(0.92, 0.05, 0.06), 'frame', { x: -0.27, y: 0.13 + 0.2, z: D / 2 + 0.02 }),
+      P(box(1.84, 0.1, 1.38), 'plinth', { y: 0.08 }),
+      P(box(W, H, D), 'wall', { y: B + H / 2 }),
+      // ince saçaklı düz çatı ve altında teal çizgi
+      P(box(W + 0.16, 0.055, D + 0.16), 'roof', { y: B + H + 0.028 }),
+      P(box(W + 0.02, 0.025, D + 0.02), 'accent', { y: B + H - 0.012 }),
+      // cam cephe kasası
+      P(box(1.0, 0.035, 0.05), 'frame', { x: -0.2, y: B + 0.06, z: fz + 0.015 }),
+      P(box(1.0, 0.035, 0.05), 'frame', { x: -0.2, y: B + 0.7, z: fz + 0.015 }),
+      P(box(0.035, 0.68, 0.05), 'frame', { x: -0.7, y: B + 0.38, z: fz + 0.015 }),
+      P(box(0.035, 0.68, 0.05), 'frame', { x: 0.3, y: B + 0.38, z: fz + 0.015 }),
+      // masa (camın ardında)
+      P(box(0.86, 0.035, 0.02), 'frame', { x: -0.2, y: B + 0.24, z: fz + 0.012 }),
+      // kapı
+      P(box(0.26, 0.56, 0.02), 'dark', { x: 0.52, y: B + 0.28, z: fz + 0.01 }),
+      // çatı: klima kutusu ve çanak anten
+      P(box(0.26, 0.12, 0.2), 'metal', { x: 0.42, y: B + H + 0.13, z: -0.22 }),
+      P(cyl(0.025, 0.035, 0.16, 6), 'metalDark', { x: -0.42, y: B + H + 0.15, z: -0.18 }),
     ]
-    const teeth = 3
-    const td = D / teeth
-    for (let i = 0; i < teeth; i++) {
-      const zFront = -D / 2 + td * (i + 1)
-      solid.push(P(toothGeo(W + 0.06, td, 0.34), 'roof', { y: 0.13 + H + 0.025, z: zFront }))
-    }
-    for (const dx of [-0.42, -0.12, 0.18]) solid.push(P(box(0.03, 0.46, 0.03), 'frame', { x: -0.27 + dx + 0.15, y: 0.13 + 0.46, z: D / 2 + 0.02 }))
+    const dish = new CylinderGeometry(0.2, 0.05, 0.08, 10, 1, true)
+    solid.push(P(dish, 'arm', { x: -0.42, y: B + H + 0.3, z: -0.18, rx: -0.55, rz: 0.25 }))
+    solid.push(P(cyl(0.012, 0.012, 0.2, 4), 'metalDark', { x: -0.42, y: B + H + 0.36, z: -0.1, rx: -0.55 }))
     inner.add(mesh(merge(solid)))
     const glow = [
-      P(box(0.9, 0.42, 0.02), 'glass', { x: -0.27, y: 0.13 + 0.46, z: D / 2 + 0.005 }),
-      P(box(0.02, 0.3, 0.52), 'glass', { x: W / 2 + 0.005, y: 0.13 + 0.5, z: -0.1 }),
+      // içerinin ışığı: cam
+      P(box(0.98, 0.64, 0.015), 'pane', { x: -0.2, y: B + 0.38, z: fz + 0.004 }),
+      P(box(0.015, 0.34, 0.6), 'pane', { x: W / 2 + 0.004, y: B + 0.48, z: -0.08 }),
+      // iki ekran ve satırları
+      P(box(0.36, 0.22, 0.012), 'monitor', { x: -0.43, y: B + 0.4, z: fz + 0.014 }),
+      P(box(0.36, 0.22, 0.012), 'monitor', { x: 0.02, y: B + 0.4, z: fz + 0.014 }),
     ]
-    for (let i = 0; i < teeth; i++) {
-      const zFront = -D / 2 + td * (i + 1)
-      glow.push(P(box(W - 0.12, 0.24, 0.015), 'glass', { y: 0.13 + H + 0.025 + 0.15, z: zFront + 0.01 }))
-    }
+    const lines = [[-0.5, 0.47, 0.16, 'ui'], [-0.46, 0.43, 0.2, 'uiSoft'], [-0.46, 0.39, 0.12, 'ui2'], [-0.5, 0.35, 0.18, 'uiSoft'],
+      [-0.05, 0.47, 0.12, 'ui2'], [-0.01, 0.43, 0.2, 'uiSoft'], [-0.01, 0.39, 0.16, 'ui'], [-0.05, 0.35, 0.1, 'uiSoft']]
+    for (const [x, y, w, role] of lines) glow.push(P(box(w, 0.018, 0.006), role, { x: x + w / 2 - 0.08, y: B + y, z: fz + 0.022 }))
     inner.add(mesh(merge(glow), true))
-    halo(inner, -0.27, 0.6, D / 2 + 0.3, 2.4, '#3fe0ff', 0.55)
+    halo(inner, -0.2, 0.5, fz + 0.3, 2.3, '#3fe0ff', 0.5)
     corePoint = new PointLight('#5fe6ff', 0, 4.5, 1.6)
-    corePoint.position.set(-0.2, 0.55, D / 2 + 0.55)
+    corePoint.position.set(-0.2, 0.5, fz + 0.55)
     inner.add(corePoint)
   }
 
-  // İnşaat vinci (inşaat mühendisliğine küçük gönderme): kafes direk, yavaş dönen kol, asılı kiriş
-  const crane = {}
+  // Terminal levhası: satırlar yavaşça yukarı kayar (okunmak zorunda değil).
+  const term = { lines: [] }
   {
     const g = new Group()
-    g.position.set(-1.0, 0, -1.7)
+    g.position.set(-1.15, 0, -1.8)
+    g.rotation.y = 0.22
     island.add(g)
-    const solid = [P(box(0.32, 0.1, 0.32), 'dark', { y: 0.05 })]
-    const Hm = 2.05
-    for (const [x, z] of [[-0.07, -0.07], [0.07, -0.07], [-0.07, 0.07], [0.07, 0.07]]) solid.push(P(box(0.024, Hm, 0.024), 'crane', { x, z, y: 0.1 + Hm / 2 }))
-    for (let y = 0.35; y < Hm; y += 0.3) {
-      solid.push(P(box(0.16, 0.018, 0.018), 'crane', { y, z: 0.07 }))
-      solid.push(P(box(0.16, 0.018, 0.018), 'crane', { y, z: -0.07 }))
-      solid.push(P(box(0.018, 0.018, 0.16), 'crane', { y, x: 0.07 }))
-      solid.push(P(box(0.018, 0.018, 0.16), 'crane', { y, x: -0.07 }))
+    term.g = g
+    const SW = 1.2
+    const SH = 0.74
+    const cy = 1.0
+    const solid = [
+      P(box(0.34, 0.06, 0.22), 'plinth', { y: 0.03 }),
+      P(box(0.05, cy - SH / 2, 0.05), 'metalDark', { y: (cy - SH / 2) / 2 + 0.03 }),
+      P(box(SW + 0.08, SH + 0.14, 0.06), 'dark', { y: cy + 0.03 }),
+    ]
+    g.add(mesh(merge(solid)))
+    const glow = [P(box(SW, SH - 0.02, 0.01), 'monitor', { y: cy - 0.02, z: 0.032 })]
+    // pencere başlığı: üç nokta
+    for (const [i, role] of [[0, 'ui2'], [1, 'uiSoft'], [2, 'ui']]) glow.push(P(new CircleGeometry(0.018, 8), role, { x: -SW / 2 + 0.06 + i * 0.055, y: cy + SH / 2 + 0.005, z: 0.034 }))
+    g.add(mesh(merge(glow), true))
+    halo(g, 0, cy, 0.25, 2.0, '#3fe0ff', 0.32)
+    // satır geometrileri: rol başına bir birim kutu
+    const unit = {}
+    for (const role of ['ui', 'ui2', 'uiSoft', 'slot']) {
+      unit[role] = merge([P(box(1, 1, 1), role)])
+      geos.push(unit[role])
+    }
+    const r = rng(9)
+    const N = 11
+    term.top = cy + SH / 2 - 0.07
+    term.bottom = cy - SH / 2 + 0.04
+    term.step = (term.top - term.bottom) / (N - 1)
+    for (let i = 0; i < N; i++) {
+      const parts = []
+      const indent = [0, 0.06, 0.12, 0.06][i % 4]
+      let x = -SW / 2 + 0.08 + indent
+      const count = 1 + Math.floor(r() * 3)
+      for (let k = 0; k < count; k++) {
+        const w = 0.06 + r() * 0.24
+        const role = k === 0 ? (r() < 0.5 ? 'ui2' : 'ui') : r() < 0.6 ? 'uiSoft' : 'slot'
+        const m = new Mesh(unit[role], matGlow)
+        m.position.set(x + w / 2, 0, 0.04)
+        m.scale.set(w, 0.022, 0.004)
+        parts.push(m)
+        x += w + 0.04
+        if (x > SW / 2 - 0.3) break
+      }
+      const row = new Group()
+      parts.forEach((m) => row.add(m))
+      g.add(row)
+      term.lines.push({ row, i })
+    }
+    term.N = N
+  }
+
+  // Git dal ağacı: ana dal (teal) ve iki yan dal (indigo), commit noktaları ışıklı.
+  {
+    const g = new Group()
+    g.position.set(1.2, 0, -2.0)
+    g.rotation.y = -0.2
+    island.add(g)
+    term.git = g
+    g.add(mesh(merge([P(cyl(0.2, 0.24, 0.06, 10), 'plinth', { y: 0.03 })])))
+    const v = (x, y) => new Vector3(x, y, 0)
+    const glow = [
+      rod(v(0, 0.06), v(0, 1.55), 0.016, 'trace', 5),
+      rod(v(0, 0.4), v(0.32, 0.66), 0.012, 'ui2', 4),
+      rod(v(0.32, 0.66), v(0.32, 0.98), 0.012, 'ui2', 4),
+      rod(v(0.32, 0.98), v(0, 1.22), 0.012, 'ui2', 4),
+      rod(v(0, 0.78), v(-0.26, 1.0), 0.012, 'ui2', 4),
+      rod(v(-0.26, 1.0), v(-0.26, 1.36), 0.012, 'ui2', 4),
+    ]
+    for (const [x, y, role] of [[0, 0.22, 'ui'], [0, 0.4, 'ui'], [0, 0.78, 'ui'], [0, 1.22, 'ui'], [0, 1.55, 'ui'], [0.32, 0.66, 'ui2'], [0.32, 0.98, 'ui2'], [-0.26, 1.0, 'ui2'], [-0.26, 1.36, 'ui2']]) {
+      glow.push(P(new IcosahedronGeometry(0.06, 1), role, { x, y }))
+    }
+    g.add(mesh(merge(glow), true))
+    halo(g, 0, 0.9, 0.1, 1.6, '#8a6bff', 0.25)
+  }
+
+  // Fırlatma rampasında roket ("deploy"): kalkış yok; tabanda hafif buhar ve ışık.
+  const rocket = { puffs: [] }
+  {
+    const g = new Group()
+    g.position.set(3.4, 0, 0.35)
+    g.scale.setScalar(1.3)
+    island.add(g)
+    rocket.g = g
+    const solid = [
+      P(cyl(0.3, 0.34, 0.06, 10), 'plinth', { y: 0.03 }),
+      P(cyl(0.12, 0.12, 0.05, 10), 'dark', { y: 0.085 }),
+      P(cyl(0.105, 0.115, 0.52, 10), 'arm', { y: 0.16 + 0.26 }),
+      P(new ConeGeometry(0.105, 0.24, 10), 'accent2', { y: 0.16 + 0.52 + 0.12 }),
+      P(cyl(0.07, 0.1, 0.06, 10), 'metalDark', { y: 0.13 }),
+    ]
+    for (let i = 0; i < 3; i++) {
+      const a = (i / 3) * Math.PI * 2 + 0.4
+      solid.push(P(box(0.02, 0.16, 0.12), 'accent', { x: Math.sin(a) * 0.12, z: Math.cos(a) * 0.12, y: 0.24, ry: a }))
     }
     g.add(mesh(merge(solid)))
-    crane.jib = new Group()
-    crane.jib.position.y = 0.1 + Hm
-    g.add(crane.jib)
-    const jib = [
-      P(box(1.8, 0.06, 0.07), 'crane', { x: 0.4, y: 0.03 }),
-      P(new ConeGeometry(0.075, 0.38, 4), 'crane', { y: 0.25, ry: Math.PI / 4 }),
-      P(box(0.24, 0.16, 0.16), 'dark', { x: -0.42, y: -0.06 }),
-      P(box(0.15, 0.13, 0.15), 'accent', { x: 0.14, y: -0.08 }),
-      rod(new Vector3(0, 0.43, 0), new Vector3(1.25, 0.06, 0), 0.008, 'crane', 4),
-      rod(new Vector3(0, 0.43, 0), new Vector3(-0.5, 0.06, 0), 0.008, 'crane', 4),
-      rod(new Vector3(0.95, 0, 0), new Vector3(0.95, -0.6, 0), 0.006, 'dark', 4),
-      P(box(0.08, 0.05, 0.08), 'dark', { x: 0.95, y: -0.02 }),
-      P(box(0.42, 0.05, 0.06), 'accent2', { x: 0.95, y: -0.63, ry: 0.5 }),
-    ]
-    crane.jib.add(mesh(merge(jib)))
+    g.add(mesh(merge([P(new CircleGeometry(0.04, 10), 'ui', { y: 0.54, z: 0.111 })]), true))
+    const puffGeo = merge([P(new IcosahedronGeometry(0.07, 1), 'cloud')])
+    geos.push(puffGeo)
+    for (let i = 0; i < 4; i++) {
+      const m = new Mesh(puffGeo, matCloud)
+      g.add(m)
+      rocket.puffs.push({ m, a: (i / 4) * Math.PI * 2 + 0.3, ph: i / 4 })
+    }
+    rocket.halo = halo(g, 0, 0.12, 0.1, 0.8, '#3fe0ff', 0.6)
   }
 
   // -------- sürüklenen bulutlar
   const drift = []
   for (const [seed, scale, y, z, x0, speed] of [
     [21, 0.95, 2.1, -4.2, -2.5, 0.14],
-    [22, 1.0, -1.9, 2.2, 3.5, -0.11],
+    [22, 1.0, -2.35, 0.6, 3.5, -0.11],
   ]) {
     const m = mesh(cloudGeo(seed, scale), false, false)
+    m.material = matCloud
+    m.renderOrder = 2
     m.position.set(x0, y, z)
     root.add(m)
     drift.push({ m, speed, x0 })
@@ -691,6 +767,8 @@ export function createIslandScene({ canvas, theme = 'light', reduced = false, mo
     rim.color.set(Lt.rim)
     rim.intensity = Lt.rimI
     corePoint.intensity = Lt.point
+    matCloud.opacity = currentTheme === 'dark' ? 0.82 : 1
+    matCloud.emissive.set(currentTheme === 'dark' ? '#1c2a40' : '#000000')
     for (const { sp, strength } of glowSprites) sp.material.opacity = Lt.glow * strength
     for (const L of Object.values(layers)) L.ringMat.color.set(currentTheme === 'dark' ? '#3fe0ff' : '#0c8494')
     if (useShadows) sun.shadow.intensity = currentTheme === 'dark' ? 0.55 : 0.32
@@ -705,10 +783,12 @@ export function createIslandScene({ canvas, theme = 'light', reduced = false, mo
     renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2))
     renderer.setSize(width, height, false)
     camera.aspect = width / height
+    // Kare/dikey kartta (mobil) içerik biraz aşağı, geniş kartta biraz yukarı: dikeyde ortalı dursun.
+    target.y = camera.aspect < 1.15 ? 0.75 : 0.32
     // İçerik yaklaşık 10.4 x 7.6 birim; kartın oranına göre sığdır.
     const vfov = (camera.fov * Math.PI) / 180
     const hfov = 2 * Math.atan(Math.tan(vfov / 2) * camera.aspect)
-    const dist = Math.max(4.05 / Math.tan(vfov / 2), 5.15 / Math.tan(hfov / 2))
+    const dist = Math.max(3.7 / Math.tan(vfov / 2), 4.95 / Math.tan(hfov / 2))
     const elev = (25 * Math.PI) / 180
     camera.position.set(0, target.y + Math.sin(elev) * dist, Math.cos(elev) * dist)
     camera.near = dist * 0.4
@@ -762,7 +842,24 @@ export function createIslandScene({ canvas, theme = 'light', reduced = false, mo
     arm.shoulder.rotation.z = 0.42 + Math.sin(t * 0.63) * 0.14
     arm.elbow.rotation.z = -1.45 + Math.sin(t * 0.63 + 0.9) * 0.22
 
-    crane.jib.rotation.y = 0.35 + Math.sin(t * 0.11) * 0.55
+    // terminal: satırlar yukarı akar, kenarlarda incelerek kaybolur
+    const flow = t * 0.07
+    for (const L of term.lines) {
+      let k = (L.i / term.N + flow) % 1
+      const y = term.bottom + k * (term.top - term.bottom)
+      L.row.position.y = y
+      const edge = Math.min(k, 1 - k) * term.N
+      L.row.scale.y = Math.min(1, edge * 1.2)
+      L.row.visible = edge > 0.05
+    }
+    // roket: tabanda yavaş buhar
+    for (const p of rocket.puffs) {
+      const k = isReduced ? 0.5 : (t * 0.35 + p.ph) % 1
+      const rr = 0.14 + k * 0.22
+      p.m.position.set(Math.sin(p.a + k) * rr, 0.08 + k * 0.12, Math.cos(p.a + k) * rr)
+      p.m.scale.setScalar(0.6 + Math.sin(k * Math.PI) * 0.8)
+    }
+    rocket.halo.material.opacity = LIGHTS[currentTheme].glow * (isReduced ? 0.5 : 0.4 + 0.2 * Math.sin(t * 5.3) * Math.sin(t * 3.1))
 
     cloudSmall.position.y = 2.45 + Math.sin(t * 0.9) * 0.035
     const tp = (t * 0.45) % 1
@@ -865,7 +962,24 @@ export function createIslandScene({ canvas, theme = 'light', reduced = false, mo
 
   applyTheme(theme)
   if (isReduced) t = 2.2
-  return { resize, pick, setActive, anchor, setTheme, setRunning, setReduced, dispose }
+  // Etiket kartının örtmemesi gereken noktalar (ekran pikseli): nesne gövdeleri, vinç.
+  const avoidLocal = []
+  for (const L of Object.values(layers)) {
+    avoidLocal.push({ key: L.key, obj: L.g, p: new Vector3(0, 0.25, 0) }, { key: L.key, obj: L.g, p: new Vector3(0, L.anchor.y * 0.55, 0) })
+  }
+  for (const [x, y] of [[-0.45, 1.0], [0.45, 1.0], [0, 0.5]]) avoidLocal.push({ key: 'term', obj: term.g, p: new Vector3(x, y, 0) })
+  for (const y of [0.3, 0.9, 1.5]) avoidLocal.push({ key: 'git', obj: term.git, p: new Vector3(0, y, 0) })
+  avoidLocal.push({ key: 'rocket', obj: rocket.g, p: new Vector3(0, 0.4, 0) })
+  function avoid() {
+    return avoidLocal.map(({ key, obj, p }) => {
+      _v.copy(p)
+      obj.localToWorld(_v)
+      _v.project(camera)
+      return { key, x: (_v.x * 0.5 + 0.5) * width, y: (-_v.y * 0.5 + 0.5) * height }
+    })
+  }
+
+  return { resize, pick, setActive, anchor, avoid, setTheme, setRunning, setReduced, dispose }
 }
 
 function makeHaloTexture() {
