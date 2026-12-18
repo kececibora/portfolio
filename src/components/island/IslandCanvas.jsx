@@ -217,7 +217,7 @@ export default function IslandCanvas({ copy, reduce, onReady, onError }) {
           ref={(el) => {
             markerRefs.current[layer.key] = el
           }}
-          aria-label={`${layer.code} — ${layer.title} — ${layer.detail}. ${copy.goLabel}`}
+          aria-label={`${layer.code} — ${layer.title} — ${layer.detail}. ${layer.goLabel || copy.goLabel}`}
           onFocus={() => setActive(layer.key)}
           onBlur={() => setActive(null)}
           onMouseEnter={() => setActive(layer.key)}
@@ -238,9 +238,9 @@ export default function IslandCanvas({ copy, reduce, onReady, onError }) {
         {shown && (
           <>
             <span className="block font-mono text-[9px] tracking-[0.12em] text-faint">{shown.code}</span>
-            <strong className="mt-0.5 block font-display text-[13px] font-semibold leading-tight text-text">{shown.title}</strong>
+            <strong className="mt-0.5 block font-display text-[12.5px] font-semibold leading-snug text-text">{shown.title}</strong>
             <span className="mt-2 block border-t border-line/70 pt-2 font-mono text-[10px] leading-snug text-muted">{shown.detail}</span>
-            {active !== 'core' && <span className="mt-1.5 block font-mono text-[9px] tracking-[0.08em] text-accent">{copy.goShort}</span>}
+            {active !== 'core' && <span className="mt-1.5 block font-mono text-[9px] tracking-[0.08em] text-accent">{shown.goShort || copy.goShort}</span>}
           </>
         )}
       </div>

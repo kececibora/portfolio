@@ -34,15 +34,15 @@ export const content = {
         status: '4 katman bağlı',
         core: 'Ürün sistemi',
         sceneLabel:
-          'Havada duran küçük bir mühendis adası: ortada atölye ve inşaat vinci; çevresinde Flutter arayüz kiosku, Node ve Firebase sunucusu ile bulutu, yapay zekâ robot kolu ve anten direkli ESP32 devre kartı.',
+          'Havada duran küçük bir ada: ortada yazılımcı stüdyosu; çevresinde iş akışı listesi gösteren bir telefon, depo köşesi ve bulutuyla bir sunucu, telefonla taranan bir Go tahtası ve lamelleri açılıp kapanan akıllı bir pergola.',
         goLabel: 'Yetenekler bölümüne git',
         goShort: '→ Yetenekler',
         coreCard: { code: 'RBK / CORE', title: 'Ürün sistemi', detail: 'MODEL → BUILD' },
         layers: [
           { key: 'mobile', code: '01 / INTERFACE', title: 'Flutter', detail: 'Mobil + Web', target: 'skills' },
-          { key: 'backend', code: '02 / SERVICES', title: 'Node + Firebase', detail: 'API + Bulut', target: 'skills' },
-          { key: 'automation', code: '03 / AUTOMATION', title: 'AI + Automation', detail: 'Ajanlar + LLM + Motorlar', target: 'skills' },
-          { key: 'device', code: '04 / DEVICE', title: 'ESP32 + Arduino', detail: 'BLE + Sensörler', target: 'skills' },
+          { key: 'backend', code: '02 / SERVICES', title: 'ERP + B2B', detail: 'Node + Firebase', target: 'skills' },
+          { key: 'automation', code: '03 / AI', title: 'Kento: tahtadan dijital maça', detail: 'Bilgisayarla görü + KataGo', target: 'projects', goLabel: 'Projeler bölümüne git', goShort: '→ Projeler' },
+          { key: 'device', code: '04 / DEVICE', title: 'BKS Smart: pergola ve cam kontrolü', detail: 'ESP32 + Bluetooth', target: 'projects', goLabel: 'Projeler bölümüne git', goShort: '→ Projeler' },
         ],
       },
       metrics: [
@@ -454,15 +454,15 @@ export const content = {
         status: '4 layers connected',
         core: 'Product system',
         sceneLabel:
-          'A small floating engineering island: a studio and a construction crane in the middle, surrounded by a Flutter interface kiosk, a Node and Firebase server with its cloud, an AI robot arm and an ESP32 circuit board with an antenna mast.',
+          'A small floating island: a developer studio in the middle, surrounded by a phone showing a workflow list, a server with its cloud and a small warehouse corner, a Go board being scanned by a phone, and a smart pergola whose louvres open and close.',
         goLabel: 'Go to the Skills section',
         goShort: '→ Skills',
         coreCard: { code: 'RBK / CORE', title: 'Product system', detail: 'MODEL → BUILD' },
         layers: [
           { key: 'mobile', code: '01 / INTERFACE', title: 'Flutter', detail: 'Mobile + Web', target: 'skills' },
-          { key: 'backend', code: '02 / SERVICES', title: 'Node + Firebase', detail: 'API + Cloud', target: 'skills' },
-          { key: 'automation', code: '03 / AUTOMATION', title: 'AI + Automation', detail: 'Agents + LLM + Engines', target: 'skills' },
-          { key: 'device', code: '04 / DEVICE', title: 'ESP32 + Arduino', detail: 'BLE + Sensors', target: 'skills' },
+          { key: 'backend', code: '02 / SERVICES', title: 'ERP + B2B', detail: 'Node + Firebase', target: 'skills' },
+          { key: 'automation', code: '03 / AI', title: 'Kento: board to digital game', detail: 'Computer vision + KataGo', target: 'projects', goLabel: 'Go to the Projects section', goShort: '→ Projects' },
+          { key: 'device', code: '04 / DEVICE', title: 'BKS Smart: pergola & glass control', detail: 'ESP32 + Bluetooth', target: 'projects', goLabel: 'Go to the Projects section', goShort: '→ Projects' },
         ],
       },
       metrics: [
