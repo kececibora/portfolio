@@ -485,3 +485,45 @@
     transition-duration: 0.001ms !important;
   }
 }
+
+/* Açılış kartındaki 3B ada: katman işaretleri ve etiket kartı */
+@layer components {
+  .island-marker {
+    @apply grid h-6 min-w-[1.6rem] place-items-center rounded-full border border-line bg-panel/85 px-1.5 font-mono text-[10px] font-medium text-muted backdrop-blur-sm;
+    box-shadow: 0 6px 16px -10px rgb(var(--color-scrim) / 0.6);
+    transition: color 200ms ease, border-color 200ms ease, background-color 200ms ease;
+    will-change: transform;
+  }
+
+  .island-marker::after {
+    content: '';
+    position: absolute;
+    left: 50%;
+    top: 100%;
+    width: 1px;
+    height: 10px;
+    background: linear-gradient(to bottom, rgb(var(--color-accent) / 0.5), transparent);
+  }
+
+  .island-marker.is-active,
+  .island-marker:focus-visible {
+    @apply border-accent/60 text-accent;
+    background-color: rgb(var(--color-panel));
+  }
+
+  .island-marker:focus-visible {
+    outline: 2px solid rgb(var(--color-accent) / 0.7);
+    outline-offset: 2px;
+  }
+
+  .island-card {
+    opacity: 0;
+    box-shadow: 0 18px 34px -22px rgb(var(--color-scrim) / 0.55), 0 0 0 1px rgb(var(--color-accent) / 0.06);
+    transition: opacity 180ms ease;
+    will-change: transform, opacity;
+  }
+
+  .island-card.is-open {
+    opacity: 1;
+  }
+}

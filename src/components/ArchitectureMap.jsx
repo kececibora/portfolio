@@ -1,5 +1,37 @@
+import { Component, Suspense, lazy, useEffect, useState } from 'react'
 import { Cpu, Radio, Smartphone, Sparkles } from 'lucide-react'
 import { useReducedMotion } from 'framer-motion'
+
+// three.js ve ada sahnesi ayrı parça: ilk boyamayı beklemez.
+const IslandCanvas = lazy(() => import('./island/IslandCanvas'))
+
+function hasWebGL() {
+  try {
+    const c = document.createElement('canvas')
+    return !!(window.WebGLRenderingContext && (c.getContext('webgl2') || c.getContext('webgl')))
+  } catch {
+    return false
+  }
+}
+
+class SceneBoundary extends Component {
+  constructor(props) {
+    super(props)
+    this.state = { failed: false }
+  }
+
+  static getDerivedStateFromError() {
+    return { failed: true }
+  }
+
+  componentDidCatch(error) {
+    this.props.onError?.(error)
+  }
+
+  render() {
+    return this.state.failed ? null : this.props.children
+  }
+}
 
 const nodes = [
   {
@@ -45,6 +77,33 @@ const routes = [
 
 export function ArchitectureMap({ copy, facts }) {
   const reduce = useReducedMotion()
+  // schema: durağan şema (ilk boyama, WebGL yoksa, hata olursa); load: sahne yükleniyor; ready: ada çizildi
+  const [phase, setPhase] = useState('schema')
+  const [schemaGone, setSchemaGone] = useState(false)
+
+  useEffect(() => {
+    if (!hasWebGL()) return undefined
+    // Sahneyi ilk boyamadan sonra, tarayıcı boşalınca iste.
+    const start = () => setPhase((p) => (p === 'schema' ? 'load' : p))
+    if ('requestIdleCallback' in window) {
+      const id = window.requestIdleCallback(start, { timeout: 1500 })
+      return () => window.cancelIdleCallback(id)
+    }
+    const id = setTimeout(start, 400)
+    return () => clearTimeout(id)
+  }, [])
+
+  useEffect(() => {
+    if (phase !== 'ready') return undefined
+    const id = setTimeout(() => setSchemaGone(true), 700)
+    return () => clearTimeout(id)
+  }, [phase])
+
+  const fail = () => {
+    setPhase('failed')
+    setSchemaGone(false)
+  }
+  const ready = phase === 'ready'
 
   return (
     <figure className="architecture-map panel-card crop relative overflow-hidden shadow-card">
@@ -63,7 +122,29 @@ export function ArchitectureMap({ copy, facts }) {
       <div className="architecture-stage relative min-h-[390px] overflow-hidden sm:min-h-[430px]">
         <div className="blueprint-grid absolute inset-0 opacity-80" />
         <div className="architecture-glow absolute inset-0" />
+        <span className="pointer-events-none absolute left-4 top-4 font-mono text-[9px] tracking-[0.18em] text-faint/80">
+          39.93°N / 32.86°E
+        </span>
+        <span className="pointer-events-none absolute bottom-4 right-4 font-mono text-[9px] tracking-[0.18em] text-faint/80">
+          SCALE 1:1 / RBK
+        </span>
 
+
+        {(phase === 'load' || phase === 'ready') && (
+          <div className={`absolute inset-0 transition-opacity duration-700 ${ready ? 'opacity-100' : 'opacity-0'}`}>
+            <SceneBoundary onError={fail}>
+              <Suspense fallback={null}>
+                <IslandCanvas copy={copy} reduce={reduce} onReady={() => setPhase('ready')} onError={fail} />
+              </Suspense>
+            </SceneBoundary>
+          </div>
+        )}
+
+        {!schemaGone && (
+        <div
+          aria-hidden={ready ? 'true' : undefined}
+          className={`absolute inset-0 transition-opacity duration-500 ${ready ? 'pointer-events-none opacity-0' : 'opacity-100'}`}
+        >
         <svg
           aria-hidden="true"
           className="architecture-routes absolute inset-0 h-full w-full"
@@ -86,15 +167,9 @@ export function ArchitectureMap({ copy, facts }) {
             ))}
         </svg>
 
-        <span className="absolute left-4 top-4 font-mono text-[9px] tracking-[0.18em] text-faint/80">
-          39.93°N / 32.86°E
-        </span>
-        <span className="absolute bottom-4 right-4 font-mono text-[9px] tracking-[0.18em] text-faint/80">
-          SCALE 1:1 / RBK
-        </span>
-
         {nodes.map((node) => {
           const Icon = node.icon
+          const layer = copy.layers?.find((l) => l.key === node.key)
           return (
             <div
               key={node.key}
@@ -114,7 +189,7 @@ export function ArchitectureMap({ copy, facts }) {
                 </span>
               </div>
               <span className="mt-2 block border-t border-line/70 pt-2 font-mono text-[9px] text-muted sm:text-[10px]">
-                {node.detail}
+                {layer?.detail ?? node.detail}
               </span>
             </div>
           )
@@ -133,6 +208,8 @@ export function ArchitectureMap({ copy, facts }) {
             </span>
           </span>
         </div>
+        </div>
+        )}
       </div>
 
       <figcaption className="border-t border-line/80 bg-panel-2/45 px-4 py-4 sm:px-5">
