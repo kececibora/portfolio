@@ -15,6 +15,7 @@ export const content = {
       process: 'Yaklaşım',
       contact: 'İletişim',
       cv: 'CV İndir',
+      cvUrl: '/rbkececiCvTr.pdf',
     },
 
     hero: {
@@ -237,6 +238,7 @@ export const content = {
           code: 'app/kento',
           links: [
             { kind: 'play', url: 'https://play.google.com/store/apps/details?id=com.borakececi.offlinebadukai' },
+            { kind: 'apple', url: 'https://apps.apple.com/app/id6802888984' },
             { kind: 'site', url: 'https://rbkececi.com/kento/' },
           ],
           image: '/projects/kento.webp',
@@ -377,6 +379,7 @@ export const content = {
       eyebrow: 'Sertifikalar',
       title: 'Eğitim & sertifikalar',
       items: [
+        { name: 'Apple Ads Certification', provider: 'Apple · 2026' },
         { name: 'Flutter Mobile Development', provider: 'Udemy' },
         { name: 'Frontend Web Development', provider: 'Patika.dev' },
         { name: 'Node.js Backend Development', provider: 'Patika.dev' },
@@ -424,6 +427,7 @@ export const content = {
       process: 'Process',
       contact: 'Contact',
       cv: 'Download CV',
+      cvUrl: '/cv.pdf',
     },
 
     hero: {
@@ -646,6 +650,7 @@ export const content = {
           code: 'app/kento',
           links: [
             { kind: 'play', url: 'https://play.google.com/store/apps/details?id=com.borakececi.offlinebadukai' },
+            { kind: 'apple', url: 'https://apps.apple.com/app/id6802888984' },
             { kind: 'site', url: 'https://rbkececi.com/kento/en/' },
           ],
           image: '/projects/kento.webp',
@@ -786,6 +791,7 @@ export const content = {
       eyebrow: 'Certificates',
       title: 'Courses & certificates',
       items: [
+        { name: 'Apple Ads Certification', provider: 'Apple · 2026' },
         { name: 'Flutter Mobile Development', provider: 'Udemy' },
         { name: 'Frontend Web Development', provider: 'Patika.dev' },
         { name: 'Node.js Backend Development', provider: 'Patika.dev' },

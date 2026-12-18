@@ -133,7 +133,7 @@ export function Hero() {
             animate="show"
             className="mt-7 flex flex-wrap items-center gap-2.5"
           >
-            <a href="/cv.pdf" download className="btn-cv">
+            <a href={t.nav.cvUrl} download className="btn-cv">
               <FileDown size={16} className="text-accent" />
               {h.ctaCv}
             </a>

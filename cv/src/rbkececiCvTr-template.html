@@ -1,0 +1,416 @@
+<!doctype html>
+<html lang="tr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Ramazan Bora Keçeci — Özgeçmiş</title>
+<style>
+  :root{
+    --surround:#ECEEF1; --surround-ink:#4A5261;
+    --paper:#FFFFFF; --ink:#191B1E; --gray:#4C5158; --light:#626870;
+    --rule:#C9CDD2; --hair:#E4E6E9; --iconbg:#5E646B;
+  }
+  @media (prefers-color-scheme: dark){ :root{ --surround:#101318; --surround-ink:#9AA4B5; } }
+  :root[data-theme="dark"]{ --surround:#101318; --surround-ink:#9AA4B5; }
+  :root[data-theme="light"]{ --surround:#ECEEF1; --surround-ink:#4A5261; }
+
+  *{ box-sizing:border-box; }
+  html,body{ margin:0; padding:0; }
+  body{
+    background:var(--surround); color:var(--ink);
+    font-family:"Avenir Next","Century Gothic","Segoe UI",-apple-system,Helvetica,Arial,sans-serif;
+    font-size:9.5pt; line-height:1.45;
+    -webkit-print-color-adjust:exact; print-color-adjust:exact;
+  }
+  a{ color:inherit; }
+  .xp a{ text-decoration:underline; text-underline-offset:2px; }
+  .xp b{ font-weight:600; }
+
+  .toolbar{ position:fixed; top:14px; right:14px; z-index:50; }
+  .toolbar button{
+    font:600 12px/1 "Avenir Next",-apple-system,system-ui,sans-serif; letter-spacing:.03em;
+    padding:9px 15px; border-radius:999px; border:1px solid var(--rule);
+    background:var(--paper); color:var(--ink); cursor:pointer;
+    box-shadow:0 2px 10px rgba(15,23,32,.12);
+  }
+  .toolbar button:hover{ border-color:var(--ink); }
+  .toolbar button:focus-visible{ outline:2px solid var(--ink); outline-offset:2px; }
+
+  .sheet{ display:flex; flex-direction:column; align-items:center; gap:22px; padding:34px 12px 60px; }
+  .hint{ color:var(--surround-ink); font-size:11px; letter-spacing:.04em; }
+  .page{
+    width:210mm; min-height:296mm; background:var(--paper);
+    box-shadow:0 24px 60px -28px rgba(15,23,32,.35);
+    padding:12mm 12mm 8mm; display:flex; flex-direction:column;
+  }
+  @media (max-width: 850px){
+    .page{ transform:scale(.62); transform-origin:top center; margin-bottom:calc(-296mm * .38); }
+  }
+
+  /* ---------- header ---------- */
+  .head{ display:grid; grid-template-columns:44mm 1fr; gap:6mm; align-items:center; margin-bottom:5mm; }
+  .photo-wrap{ text-align:center; }
+  .photo{
+    width:34mm; height:34mm; border-radius:50%; object-fit:cover; object-position:50% 12%;
+    display:block; margin:1mm auto 1.5mm;
+  }
+  .loc{ display:inline-flex; align-items:center; gap:1.6mm; font-size:8.3pt; color:var(--ink); }
+  h1{
+    margin:1mm 0 0; font-size:22pt; font-weight:800; letter-spacing:.02em;
+    line-height:1.05; text-transform:uppercase;
+  }
+  .subtitle{ margin-top:2mm; font-size:11pt; font-weight:500; color:var(--gray); }
+  .contacts{ margin-top:3mm; display:grid; grid-template-columns:1fr 1.15fr; gap:2.2mm 8mm; }
+  .c-item{ display:flex; align-items:center; gap:2.6mm; font-size:8.8pt; }
+  .c-item a{ text-decoration:underline; text-underline-offset:2px; }
+  .c-item .plain{ text-decoration:none; }
+  .cicon{
+    width:5.6mm; height:5.6mm; border-radius:50%; background:var(--iconbg); flex-shrink:0;
+    display:inline-flex; align-items:center; justify-content:center;
+  }
+  .cicon svg{ width:3.1mm; height:3.1mm; fill:#fff; }
+
+  /* ---------- body ---------- */
+  .cols{ flex-shrink:0; display:grid; grid-template-columns:57mm 1fr; gap:0; }
+  .left{ padding:2mm 6mm 0 0; border-right:1px solid var(--rule); }
+  .right{ padding:2mm 0 0 7mm; }
+
+  h2{
+    margin:0 0 3mm; font-size:10.5pt; font-weight:700; letter-spacing:.07em; text-transform:uppercase;
+    padding-bottom:1.8mm; border-bottom:1px solid var(--hair);
+  }
+  section{ margin-bottom:6mm; }
+  .left section{ margin-bottom:6mm; }
+  .cols section:last-child{ margin-bottom:0; }
+
+  .edu{ margin-bottom:3.5mm; }
+  .edu b{ font-size:9.3pt; font-weight:700; display:block; }
+  .edu span{ display:block; font-size:8.8pt; color:var(--gray); line-height:1.4; }
+
+  .plist{ margin:0; padding-left:4.6mm; }
+  .plist li{ margin-bottom:1.6mm; font-size:9pt; }
+  .plist li::marker{ color:var(--ink); }
+  .plist .prov{ color:var(--gray); }
+
+  .summary p{ margin:0; font-size:9.8pt; }
+
+  .xp{ margin-bottom:5mm; break-inside:avoid; }
+  .xp:last-child{ margin-bottom:0; }
+  .xp-head{ display:flex; justify-content:space-between; align-items:baseline; gap:3mm; }
+  .xp-head h3{ margin:0; font-size:10.5pt; font-weight:700; }
+  .xp-date{ font-size:8.5pt; color:var(--gray); white-space:nowrap; }
+  .xp-co{ margin:.8mm 0 2mm -.6mm; font-size:9pt; color:var(--gray); }
+  .xp ul{ margin:0; padding-left:4mm; }
+  .xp li{ margin:0 0 1.8mm; font-size:9.5pt; }
+  .xp li:last-child{ margin-bottom:0; }
+  .page-foot{ flex-shrink:0; margin-top:auto; padding-top:4mm; display:flex; justify-content:space-between; font-size:7.5pt; color:var(--light); }
+
+
+  /* ---------- page 2: selected projects ---------- */
+  .p2-head{
+    display:flex; justify-content:space-between; align-items:baseline; gap:6mm;
+    padding-bottom:2.5mm; margin-bottom:5mm; border-bottom:1px solid var(--rule);
+  }
+  .p2-head h1{ font-size:15pt; margin:0; }
+  .p2-sub{ margin-top:1mm; font-size:9.5pt; letter-spacing:.14em; text-transform:uppercase; }
+  .p2-links{ font-size:8.4pt; color:var(--gray); white-space:nowrap; }
+  .p2-links a{ text-decoration:none; }
+
+  .pset{ flex-shrink:0; margin-bottom:3mm; break-inside:avoid; }
+  .pset h2{ display:flex; justify-content:space-between; align-items:baseline; gap:4mm; }
+  .h2-note{ font-size:7.8pt; font-weight:400; letter-spacing:0; color:var(--light); text-transform:none; }
+
+  .cards{ display:grid; grid-template-columns:repeat(4, minmax(0, 1fr)); gap:4mm; }
+  .cards-3{ grid-template-columns:repeat(3, minmax(0, 1fr)); }
+  .card{ display:flex; flex-direction:column; align-items:stretch; break-inside:avoid; }
+  .preview{
+    height:32mm; display:flex; align-items:center; justify-content:center;
+    padding:2mm; border-radius:1.5mm; background:#F5F6F7; border:1px solid var(--hair);
+  }
+  .card img{
+    max-height:100%; max-width:100%; width:auto; height:auto; display:block;
+    border-radius:1.2mm; border:1px solid var(--hair);
+  }
+  .card b{ display:block; margin-top:2mm; font-size:8.8pt; font-weight:700; line-height:1.3; }
+  .card p{ margin:1mm 0 2mm; font-size:8pt; line-height:1.4; color:var(--gray); }
+  .store{ display:block; margin-top:auto; font-size:7pt; color:var(--light); }
+  .store a{ text-decoration:underline; text-underline-offset:2px; }
+
+  .banner{ display:grid; grid-template-columns:96mm 1fr; gap:5mm; align-items:center; }
+  .banner img{ width:100%; display:block; border-radius:1.2mm; border:1px solid var(--hair); }
+  .banner b{ display:block; font-size:9.2pt; font-weight:700; }
+  .banner p{ margin:1mm 0 0; font-size:8.5pt; line-height:1.45; color:var(--gray); }
+
+  /* ---------- belediye modülleri + akış kartı ---------- */
+  .muni{ display:grid; grid-template-columns:30mm 1fr; gap:6mm; align-items:stretch; }
+  .pset .preview{ height:27mm; }
+  .pset .muni .preview{ height:42mm; }
+  .xp{ margin-bottom:4mm; }
+  .muni img{ max-height:100%; max-width:100%; display:block; border-radius:1.2mm; border:1px solid var(--hair); }
+  .mods{ display:flex; flex-direction:column; justify-content:center; gap:1.7mm; }
+  .muni-lead{ margin:0 0 .6mm; font-size:8.8pt; line-height:1.42; }
+  .mod{ margin:0; font-size:8.3pt; line-height:1.42; color:var(--gray); }
+  .mod b{ font-weight:700; color:var(--ink); }
+  .summary p{ font-size:9.5pt; }
+  .xp li{ margin-bottom:1.5mm; }
+  section, .left section{ margin-bottom:5mm; }
+  .pset{ margin-bottom:3mm; }
+
+  /* ---------- print ---------- */
+  @page{ size:A4; margin:0; }
+  @media print{
+    body{ background:#fff; }
+    .toolbar,.hint{ display:none !important; }
+    .sheet{ padding:0; gap:0; }
+    .page{ box-shadow:none; width:210mm; height:297mm; min-height:0; transform:none; margin:0; break-after:page; }
+    .page:last-child{ break-after:auto; }
+  }
+</style>
+</head>
+<body>
+
+<div class="toolbar"><button onclick="window.print()">Yazdır / PDF</button></div>
+
+<div class="sheet">
+  <div class="hint">A4 · 2 sayfa · "Yazdır / PDF" ile kaydet</div>
+
+  <!-- ============================ SAYFA 1 ============================ -->
+  <div class="page">
+
+    <header class="head">
+      <div class="photo-wrap">
+        <img class="photo" src="data:image/jpeg;base64,{{IMG:photo}}" alt="Ramazan Bora Keçeci">
+        <span class="loc">
+          <svg width="10" height="13" viewBox="0 0 12 16"><path fill="#191B1E" d="M6 0C2.7 0 0 2.7 0 6c0 4.5 6 10 6 10s6-5.5 6-10c0-3.3-2.7-6-6-6zm0 8.4A2.4 2.4 0 1 1 6 3.6a2.4 2.4 0 0 1 0 4.8z"/></svg>
+          Ankara, Türkiye
+        </span>
+      </div>
+      <div>
+        <h1>Ramazan Bora Keçeci</h1>
+        <div class="subtitle">Yazılım Geliştirici &middot; ERP, CRM ve İş Akışı Uygulamaları</div>
+        <div class="contacts">
+          <div class="c-item">
+            <span class="cicon"><svg viewBox="0 0 16 16"><path d="M3.7 1.1 5.6 1c.4 0 .8.2 1 .6l1.2 2.3c.2.4.1.8-.2 1.1L6.4 6.2c.7 1.5 1.9 2.7 3.4 3.4l1.2-1.2c.3-.3.7-.4 1.1-.2l2.3 1.2c.4.2.6.6.6 1l-.1 1.9c0 .6-.5 1-1.1 1C7.4 14.6 1.4 8.6 1.1 2.2c0-.6.4-1.1 1-1.1z"/></svg></span>
+            <a class="plain" href="tel:+905546708528">+90 554 670 85 28</a>
+          </div>
+          <div class="c-item">
+            <span class="cicon"><svg viewBox="0 0 24 24"><path d="M20 4H4c-1.1 0-2 .9-2 2v12c0 1.1.9 2 2 2h16c1.1 0 2-.9 2-2V6c0-1.1-.9-2-2-2zm-9.6 12.3H7.9V9.7h2.5v6.6zM9.1 8.6a1.4 1.4 0 1 1 0-2.9 1.4 1.4 0 0 1 0 2.9zm7.5 7.7h-2.5v-3.4c0-.9-.3-1.5-1.1-1.5-.6 0-1 .4-1.1.8-.1.1-.1.4-.1.6v3.5h-2.5V9.7h2.5v1c.3-.5.9-1.2 2.2-1.2 1.6 0 2.6 1 2.6 3.2v3.6z"/></svg></span>
+            <span><a href="https://linkedin.com/in/borakececi">linkedin.com/in/borakececi</a></span>
+          </div>
+          <div class="c-item">
+            <span class="cicon"><svg viewBox="0 0 24 24"><path d="M20.4 3H3.6C2.7 3 2 3.7 2 4.6v.9l10 5.4 10-5.4v-.9c0-.9-.7-1.6-1.6-1.6zM2 7.8v11.6c0 .9.7 1.6 1.6 1.6h16.8c.9 0 1.6-.7 1.6-1.6V7.8l-10 5.4L2 7.8z"/></svg></span>
+            <a class="plain" href="mailto:rbkececi@gmail.com">rbkececi@gmail.com</a>
+          </div>
+          <div class="c-item">
+            <span class="cicon"><svg viewBox="0 0 24 24"><path d="M12 2a10 10 0 1 0 0 20 10 10 0 0 0 0-20zm7.9 9h-3.4a15.7 15.7 0 0 0-1.2-5.5A8 8 0 0 1 19.9 11zM12 4c.9 1.2 1.9 3.5 2.1 7H9.9c.2-3.5 1.2-5.8 2.1-7zM4.1 13h3.4c.1 2 .5 3.9 1.2 5.5A8 8 0 0 1 4.1 13zm3.4-2H4.1a8 8 0 0 1 4.6-5.5A15.7 15.7 0 0 0 7.5 11zM12 20c-.9-1.2-1.9-3.5-2.1-7h4.2c-.2 3.5-1.2 5.8-2.1 7zm3.3-1.5c.7-1.6 1.1-3.5 1.2-5.5h3.4a8 8 0 0 1-4.6 5.5z"/></svg></span>
+            <span><a href="https://rbkececi.com">rbkececi.com</a></span>
+          </div>
+          <div class="c-item">
+            <span class="cicon"><svg viewBox="0 0 24 24"><path d="M12 2C6.5 2 2 6.6 2 12.2c0 4.5 2.9 8.3 6.8 9.7.5.1.7-.2.7-.5v-1.7c-2.8.6-3.4-1.4-3.4-1.4-.5-1.2-1.1-1.5-1.1-1.5-.9-.6.1-.6.1-.6 1 .1 1.5 1 1.5 1 .9 1.6 2.3 1.1 2.9.9.1-.7.3-1.1.6-1.4-2.2-.3-4.6-1.1-4.6-5.1 0-1.1.4-2 1-2.7-.1-.3-.4-1.3.1-2.7 0 0 .8-.3 2.8 1a9.4 9.4 0 0 1 5 0c1.9-1.3 2.8-1 2.8-1 .5 1.4.2 2.4.1 2.7.6.7 1 1.6 1 2.7 0 4-2.4 4.8-4.6 5.1.4.3.7.9.7 1.9v2.8c0 .3.2.6.7.5 4-1.4 6.8-5.2 6.8-9.7C22 6.6 17.5 2 12 2z"/></svg></span>
+            <span><a href="https://github.com/kececibora">github.com/kececibora</a></span>
+          </div>
+        </div>
+      </div>
+    </header>
+
+    <div class="cols">
+      <aside class="left">
+        <section>
+          <h2>Beceriler</h2>
+          <ul class="plist">
+            <li>Flutter &amp; Dart</li>
+            <li>Node.js, .NET &amp; REST API</li>
+            <li>React &amp; Vite</li>
+            <li>Firebase: Auth, Firestore, FCM</li>
+            <li>Logo Tiger ERP entegrasyonu</li>
+            <li>İş akışı: form, onay, görev takibi</li>
+            <li>Rol ve yetki yönetimi</li>
+            <li>Raporlama: PDF, Excel, grafik</li>
+            <li>QR ve Bluetooth yazıcı</li>
+            <li>İş süreci otomasyonu</li>
+            <li>Birim ve entegrasyon testleri</li>
+          </ul>
+        </section>
+        <section>
+          <h2>Eğitim</h2>
+          <div class="edu"><b>Anadolu Üniversitesi</b><span>Bilgisayar Programcılığı</span><span>2026</span></div>
+          <div class="edu"><b>Gaziantep Üniversitesi</b><span>İş Sağlığı ve Güvenliği</span><span>Yüksek lisans &middot; 2021&ndash;2022</span></div>
+          <div class="edu"><b>Anadolu Üniversitesi</b><span>İnşaat Mühendisliği</span><span>Lisans &middot; 2013&ndash;2019</span><span>Eğitim dili İngilizce</span></div>
+          <div class="edu"><b>Halmstad Üniversitesi</b><span>İnşaat Mühendisliği</span><span>Erasmus &middot; 2018&ndash;2019</span></div>
+        </section>
+        <section>
+          <h2>Sertifika ve Kurslar</h2>
+          <ul class="plist">
+            <li>Apple Ads Certification <span class="prov">&ndash; Apple, 2026</span></li>
+            <li>Flutter <span class="prov">&ndash; Udemy</span></li>
+            <li>Frontend Web <span class="prov">&ndash; Patika.dev</span></li>
+            <li>Node.js Backend <span class="prov">&ndash; Patika.dev</span></li>
+            <li>JavaScript <span class="prov">&ndash; freeCodeCamp</span></li>
+          </ul>
+        </section>
+        <section>
+          <h2>Yabancı Dil</h2>
+          <div class="edu"><b>İngilizce</b></div>
+        </section>
+      </aside>
+
+      <main class="right">
+        <section class="summary">
+          <h2>Özet</h2>
+          <p>Dört yılı aşkın süredir kurumsal iş uygulamaları geliştiriyorum. Belediyeler için tahsilat, su okuma, EBYS ve yönetim dashboard&rsquo;u modülleri olan mobil uygulamada çalıştım. BKS Holding&rsquo;de Logo Tiger ERP&rsquo;ye bağlı sipariş, CRM ve onay akışı uygulamaları geliştirdim. Ayrıca hukuk bürosu, servis firması ve medikal firmalar için dava takibi, montaj takvimi ve stok yönetimi panelleri kurdum; kendi mobil uygulamalarımı Google Play ve App Store&rsquo;da yayımladım.</p>
+        </section>
+
+        <section>
+          <h2>Deneyim</h2>
+
+          <div class="xp">
+            <div class="xp-head"><h3>Beyaz Web Teknoloji &middot; Belediye Uygulamaları</h3></div>
+            <div class="xp-co">Yazılım Geliştirici &middot; Proje bazlı</div>
+            <ul>
+              <li><b>EBYS:</b> imza bekleyen evrakları listeleyen, PDF olarak gösteren ve telefondan imzalama ya da reddetme sağlayan ekranı geliştirdim.</li>
+              <li><b>Su okuma:</b> abone bulma, sayaç okuma ve okuma durumu ekranlarını geliştirdim. İnternet yokken okumalar yerel veritabanına yazılıyor, bağlantı gelince gönderiliyor; fatura sahada Bluetooth yazıcıdan basılıyor.</li>
+              <li><b>Tahsilat:</b> tahakkuk sorgulama ve tahsilat ekranlarını yeniden tasarladım, Bluetooth yazıcıdan makbuz basımını düzenledim.</li>
+              <li><b>Başkanlık:</b> raporları grafiklerle gösteren yönetim dashboard&rsquo;unu geliştirdim.</li>
+            </ul>
+          </div>
+
+          <div class="xp">
+            <div class="xp-head"><h3>BKS Holding</h3><span class="xp-date">Oca 2023 &ndash; Haz 2026</span></div>
+            <div class="xp-co">Yazılım Geliştirici</div>
+            <ul>
+              <li>Bayi siparişi, teklif, CRM ve e-satış ekranlarını Flutter ile, servislerini Node.js ve Firebase ile geliştirdim.</li>
+              <li>Stok, satın alma ve sipariş verilerini .NET ile <b>Logo Tiger ERP</b>&rsquo;ye bağladım; entegrasyonun loglama ve hata takibini düzenledim.</li>
+              <li>Şirket içi iş akışı uygulaması <b>BKS Flow</b>&rsquo;da form, onay süreci ve görev takibi ekranları geliştirdim.</li>
+              <li>PDF ve Excel çıktıları, raporlar, dashboard ve fiyat hesaplayıcıları geliştirdim.</li>
+            </ul>
+          </div>
+
+          <div class="xp">
+            <div class="xp-head"><h3>Bağımsız Projeler</h3><span class="xp-date">2024 &ndash; Devam ediyor</span></div>
+            <div class="xp-co">Yazılım Geliştirici</div>
+            <ul>
+              <li>Hukuk, medikal, teknik servis ve mağaza gibi sektörlerdeki müşterilere yönetim paneli, mobil uygulama ve web sitesi geliştirdim.</li>
+              <li>Kendi mobil uygulamalarımı Google Play ve App Store&rsquo;da yayımladım.</li>
+              <li>Müşteri sitelerinde SEO ve Google Ads reklam yönetimi yapıyorum.</li>
+            </ul>
+          </div>
+
+          <div class="xp">
+            <div class="xp-head"><h3>İnşaat Mühendisi</h3><span class="xp-date">2019 &ndash; 2022</span></div>
+            <ul style="margin-top:2mm"><li>Şantiyede imalatı yönettim; ekipleri ve iş programını koordine ettim.</li></ul>
+          </div>
+
+        </section>
+      </main>
+    </div>
+    <footer class="page-foot"><span>Ramazan Bora Keçeci</span><span>1 / 2</span></footer>
+  </div>
+
+  <!-- ============================ SAYFA 2 ============================ -->
+  <div class="page">
+
+    <header class="p2-head">
+      <div>
+        <h1>Ramazan Bora Keçeci</h1>
+        <div class="p2-sub">Seçilmiş Projeler</div>
+      </div>
+      <div class="p2-links"><a href="https://rbkececi.com">rbkececi.com</a> &middot; <a href="https://github.com/kececibora">github.com/kececibora</a></div>
+    </header>
+
+    <section class="pset">
+      <h2>Belediye Uygulamaları <span class="h2-note">Beyaz Web Teknoloji &middot; Flutter &middot; Android ve iOS</span></h2>
+      <div class="muni">
+        <div class="preview"><img src="data:image/jpeg;base64,{{IMG:municipal-crop}}" alt="Belediye uygulaması yönetim dashboard ekranı"></div>
+        <div class="mods">
+          <p class="muni-lead">Belediye personelinin sahada ve masada kullandığı mobil uygulama. Kullanıcı ve cihaz bazlı kimlik doğrulama, yetkiye göre modül erişimi ve güvenli veri aktarımı üzerine kuruludur.</p>
+          <p class="mod"><b>Su Okuma:</b> Mahalle, adres ya da defter sırasına göre abone bulma, sayaç okuma girişi, okuma durumu. İnternet durumuna göre çevrimiçi ya da çevrimdışı çalışır: bağlantı yokken okumalar cihazdaki yerel veritabanında tutulur, bağlantı gelince sunucuya gönderilir. Fatura tutarı cihazda hesaplanır, QR kodlu fatura Bluetooth yazıcıdan basılır.</p>
+          <p class="mod"><b>Tahsilat:</b> Sicil ve tahakkuk sorgulama, nakit ve kredi kartıyla tahsilat, günlük tahsilat raporu, Bluetooth yazıcıdan makbuz.</p>
+          <p class="mod"><b>EBYS:</b> İmza bekleyen evrakların listesi, PDF görüntüleme, imzalama ve reddetme.</p>
+          <p class="mod"><b>Başkanlık:</b> Yönetim dashboard&rsquo;u. Başkan ve yöneticiler kurum raporlarını seçilebilir grafiklerle tek ekrandan izler.</p>
+        </div>
+      </div>
+    </section>
+
+    <section class="pset">
+      <h2>Kurumsal Uygulamalar <span class="h2-note">BKS Holding &middot; 2023&ndash;2026 &middot; Flutter</span></h2>
+      <div class="cards cards-3">
+        <article class="card">
+          <div class="preview"><img src="data:image/jpeg;base64,{{IMG:bks-panel}}" alt="BKS Panel bayi ürün kataloğu"></div>
+          <b>BKS Panel</b>
+          <p>Bayi siparişi, teklif ve fiyat yönetimi. Logo Tiger ERP&rsquo;ye bağlı.</p>
+          <span class="store"><a href="https://play.google.com/store/apps/details?id=com.bkscam.bksbayiapp">Google Play</a></span>
+        </article>
+        <article class="card">
+          <div class="preview"><img src="data:image/jpeg;base64,{{IMG:bks-flow}}" alt="BKS Flow görev ekranı"></div>
+          <b>BKS Flow</b>
+          <p>Form, onay süreci ve görev takibi. Rapor ve dashboard ekranlarıyla.</p>
+          <span class="store"><a href="https://play.google.com/store/apps/details?id=com.bkscam.bksflow">Google Play</a></span>
+        </article>
+        <article class="card">
+          <div class="preview"><img src="data:image/jpeg;base64,{{IMG:bks-smart}}" alt="BKS Smart kontrol ekranı"></div>
+          <b>BKS Smart</b>
+          <p>Motorlu cam, çatı ve aydınlatmayı Bluetooth ile yöneten akıllı ev uygulaması.</p>
+          <span class="store"><a href="https://play.google.com/store/apps/details?id=com.bkscam.bks">Google Play</a></span>
+        </article>
+      </div>
+    </section>
+
+    <section class="pset">
+      <h2>Yönetim Panelleri <span class="h2-note">ERP ve CRM &middot; React &middot; Node.js</span></h2>
+      <div class="cards cards-3">
+        <article class="card">
+          <div class="preview"><img src="data:image/jpeg;base64,{{IMG:topuzcu-hukuk-genis}}" alt="Topuzcu Hukuk dava listesi"></div>
+          <b>Topuzcu Hukuk</b>
+          <p>Hukuk bürosu için müvekkil, dava dosyası, görev, takvim ve tahsilat takibi.</p>
+          <span class="store">Özel müşteri uygulaması</span>
+        </article>
+        <article class="card">
+          <div class="preview"><img src="data:image/jpeg;base64,{{IMG:detay-takvim}}" alt="Detay Yönetim haftalık montaj takvimi"></div>
+          <b>Detay Yönetim</b>
+          <p>Isı pompası firması için ekip bazlı montaj ve servis takvimi, müşteri kaydı.</p>
+          <span class="store">Özel müşteri uygulaması</span>
+        </article>
+        <article class="card">
+          <div class="preview"><img src="data:image/jpeg;base64,{{IMG:medikal-stok}}" alt="Medikal Stok Yönetimi stok ekranı"></div>
+          <b>Medikal Stok Yönetimi</b>
+          <p>Medikal firmalar için stok, cari hesap, satış ve ÜTS bildirimlerini tek panelde toplayan ERP.</p>
+          <span class="store">Geliştirme sürüyor</span>
+        </article>
+      </div>
+    </section>
+
+    <section class="pset">
+      <h2>Yayımladığım Uygulamalar ve Web Siteleri <span class="h2-note">Flutter &middot; React</span></h2>
+      <div class="cards">
+        <article class="card">
+          <div class="preview"><img src="data:image/jpeg;base64,{{IMG:kento}}" alt="Kento Go oyunu analiz ekranı"></div>
+          <b>Kento</b>
+          <p>Tahta fotoğrafını görüntü tanımayla dijital oyuna çevirir. Yapay zekâ maçı internetsiz analiz eder, skor grafiğiyle gösterir.</p>
+          <span class="store"><a href="https://play.google.com/store/apps/details?id=com.borakececi.offlinebadukai">Google Play</a> &middot; <a href="https://apps.apple.com/app/id6802888984">App Store</a></span>
+        </article>
+        <article class="card">
+          <div class="preview"><img src="data:image/jpeg;base64,{{IMG:gt-timer}}" alt="Go Baduk Weiqi Timer saat ekranı"></div>
+          <b>Go Baduk Weiqi Timer</b>
+          <p>Türk Go Oyuncuları Derneği için gönüllü geliştirdiğim turnuva saati.</p>
+          <span class="store"><a href="https://play.google.com/store/apps/details?id=com.borakececi.gotimer">Google Play</a> &middot; <a href="https://apps.apple.com/app/go-baduk-weiqi-timer/id6790043280">App Store</a></span>
+        </article>
+        <article class="card">
+          <div class="preview"><img src="data:image/jpeg;base64,{{IMG:kapan}}" alt="Kapan oyun tahtası"></div>
+          <b>Kapan &mdash; Siege Duel</b>
+          <p>Yapay zekâ rakipli, çevrimiçi dereceli maçları olan strateji oyunu.</p>
+          <span class="store"><a href="https://play.google.com/store/apps/details?id=com.borakececi.block_war">Google Play</a> &middot; <a href="https://apps.apple.com/app/siege-duel-trap-strategy/id6790388211">App Store</a></span>
+        </article>
+        <article class="card">
+          <div class="preview"><img src="data:image/jpeg;base64,{{IMG:olagrup}}" alt="O.L.A Grup web sitesi"></div>
+          <b>O.L.A Grup</b>
+          <p>Medikal danışmanlık firmasının Türkçe, İngilizce ve Çince web sitesi.</p>
+          <span class="store"><a href="https://olagrup.com/">olagrup.com</a></span>
+        </article>
+      </div>
+    </section>
+
+    <footer class="page-foot"><span>Ramazan Bora Keçeci</span><span>2 / 2</span></footer>
+  </div>
+</div>
+</body>
+</html>

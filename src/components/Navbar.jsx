@@ -70,7 +70,7 @@ export function Navbar() {
         {/* right cluster */}
         <div className="flex items-center gap-2">
           <a
-            href="/cv.pdf"
+            href={t.nav.cvUrl}
             download
             className="hidden h-9 items-center gap-2 rounded-lg border border-line bg-panel/70 px-3 font-mono text-[11px] text-muted transition-colors hover:border-accent/40 hover:text-text sm:inline-flex"
           >
@@ -151,7 +151,7 @@ export function Navbar() {
               ))}
               <li>
                 <a
-                  href="/cv.pdf"
+                  href={t.nav.cvUrl}
                   download
                   onClick={() => setOpen(false)}
                   className="mt-3 flex items-center justify-center gap-2 rounded-xl border border-accent/25 bg-accent/[0.08] px-4 py-3 text-sm font-semibold text-accent"
