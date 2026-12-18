@@ -135,6 +135,7 @@ export function Projects() {
         {labProjects.map((project) => (
           <motion.article
             key={project.code}
+            id={`proj-${project.code.replace(/\//g, '-')}`}
             variants={staggerItem}
             initial={reduce ? 'show' : 'hidden'}
             whileInView="show"

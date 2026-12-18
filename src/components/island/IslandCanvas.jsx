@@ -8,7 +8,8 @@ function currentTheme() {
 }
 
 function scrollToSection(id, reduce) {
-  const el = document.getElementById(id)
+  // Proje kartı bulunamazsa (ör. ileride kaldırılırsa) Projeler bölümüne in.
+  const el = document.getElementById(id) || (id.startsWith('proj-') ? document.getElementById('projects') : null)
   if (!el) return
   el.scrollIntoView({ behavior: reduce ? 'auto' : 'smooth', block: 'start' })
 }

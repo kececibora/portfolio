@@ -42,8 +42,8 @@ export const content = {
         layers: [
           { key: 'mobile', code: '01 / INTERFACE', title: 'Flutter', detail: 'Mobil + Web', target: 'skills' },
           { key: 'backend', code: '02 / SERVICES', title: 'ERP + B2B', detail: 'Node + Firebase', target: 'skills' },
-          { key: 'automation', code: '03 / AI', title: 'Kento: Tahtadan Dijital Maça', detail: 'Bilgisayarla Görü + KataGo', target: 'projects', goLabel: 'Projeler bölümüne git', goShort: '→ Projeler' },
-          { key: 'device', code: '04 / DEVICE', title: 'BKS Smart: ESP32 Kontrolü', detail: 'Bluetooth + Sensör', target: 'projects', goLabel: 'Projeler bölümüne git', goShort: '→ Projeler' },
+          { key: 'automation', code: '03 / AI', title: 'Kento: Tahtadan Dijital Maça', detail: 'Bilgisayarla Görü + KataGo', target: 'proj-ai-stonenet', goLabel: 'Kento model eğitimi kartına git', goShort: '→ Projeler' },
+          { key: 'device', code: '04 / DEVICE', title: 'BKS Smart: ESP32 Kontrolü', detail: 'Bluetooth + Sensör', target: 'proj-hardware-esp32-lab', goLabel: 'ESP32 kartına git', goShort: '→ Projeler' },
         ],
       },
       metrics: [
@@ -465,8 +465,8 @@ export const content = {
         layers: [
           { key: 'mobile', code: '01 / INTERFACE', title: 'Flutter', detail: 'Mobile + Web', target: 'skills' },
           { key: 'backend', code: '02 / SERVICES', title: 'ERP + B2B', detail: 'Node + Firebase', target: 'skills' },
-          { key: 'automation', code: '03 / AI', title: 'Kento: Board to Digital Game', detail: 'Computer Vision + KataGo', target: 'projects', goLabel: 'Go to the Projects section', goShort: '→ Projects' },
-          { key: 'device', code: '04 / DEVICE', title: 'BKS Smart: ESP32 Control', detail: 'Bluetooth + Sensors', target: 'projects', goLabel: 'Go to the Projects section', goShort: '→ Projects' },
+          { key: 'automation', code: '03 / AI', title: 'Kento: Board to Digital Game', detail: 'Computer Vision + KataGo', target: 'proj-ai-stonenet', goLabel: 'Go to the Kento model training card', goShort: '→ Projects' },
+          { key: 'device', code: '04 / DEVICE', title: 'BKS Smart: ESP32 Control', detail: 'Bluetooth + Sensors', target: 'proj-hardware-esp32-lab', goLabel: 'Go to the ESP32 card', goShort: '→ Projects' },
         ],
       },
       metrics: [

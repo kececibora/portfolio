@@ -482,16 +482,17 @@ export function createIslandScene({ canvas, theme = 'light', reduced = false, mo
   const depot = {}
   {
     const inner = layerGroup('backend', [2.0, 3.0, 1.6], 3.05, 0.6)
-    layers.backend.proxy.position.x = 0.2
+    layers.backend.proxy.position.x = 0.3
     const solid = [
       P(box(0.84, 0.08, 0.84), 'plinth', { y: 0.04 }),
       P(box(0.64, 1.22, 0.64), 'metalDark', { y: 0.08 + 0.61 }),
       P(box(0.68, 0.05, 0.68), 'metal', { y: 1.32 }),
       P(cyl(0.05, 0.05, 0.08, 6), 'metal', { y: 1.38 }),
     ]
-    // palet ve üst üste koliler
-    const px = 0.86
-    const pz = 0.02
+    // depo köşesi sunucunun sağında: bant arkadan öne akar, koliler önde palete iner.
+    // (Önceden bant sunucunun önündeydi ve pergolanın arkasında kalıyordu.)
+    const px = 0.98
+    const pz = 0.5
     for (const dz of [-0.2, 0, 0.2]) solid.push(P(box(0.56, 0.035, 0.1), 'woodDark', { x: px, z: pz + dz, y: 0.065 }))
     for (const dx of [-0.24, 0, 0.24]) solid.push(P(box(0.07, 0.05, 0.5), 'woodDark', { x: px + dx, z: pz, y: 0.025 }))
     const crate = (x, y, z, s, ry = 0) => {
@@ -500,19 +501,18 @@ export function createIslandScene({ canvas, theme = 'light', reduced = false, mo
     }
     crate(px - 0.13, 0.083, pz - 0.12, 0.24, 0.05)
     crate(px + 0.13, 0.083, pz - 0.12, 0.24, -0.04)
-    crate(px - 0.12, 0.083, pz + 0.13, 0.24, 0)
     crate(px + 0.12, 0.083, pz + 0.13, 0.22, 0.1)
-    crate(px - 0.02, 0.29, pz - 0.02, 0.22, 0.25)
-    // taşıma bandı: ayaklar, raylar, bant, uç makaraları
-    const cz = 0.66
-    const cx0 = -0.5
-    const cx1 = 0.55
-    const cl = cx1 - cx0
-    const cmx = (cx0 + cx1) / 2
-    for (const x of [cx0 + 0.05, cx1 - 0.05]) for (const dz of [-0.09, 0.09]) solid.push(P(box(0.035, 0.2, 0.035), 'metalDark', { x, z: cz + dz, y: 0.1 }))
-    solid.push(P(box(cl, 0.022, 0.17), 'dark', { x: cmx, z: cz, y: 0.215 }))
-    for (const dz of [-0.1, 0.1]) solid.push(P(box(cl + 0.04, 0.045, 0.025), 'metal', { x: cmx, z: cz + dz, y: 0.225 }))
-    for (const x of [cx0, cx1]) solid.push(P(cyl(0.03, 0.03, 0.19, 8), 'metal', { x, z: cz, y: 0.215, rx: Math.PI / 2 }))
+    crate(px + 0.0, 0.29, pz - 0.1, 0.22, 0.25)
+    // taşıma bandı: z ekseninde, sunucunun sağ yanında
+    const cx = 0.66
+    const cz0 = -0.42
+    const cz1 = 0.36
+    const cl = cz1 - cz0
+    const cmz = (cz0 + cz1) / 2
+    for (const z of [cz0 + 0.05, cz1 - 0.05]) for (const dx of [-0.09, 0.09]) solid.push(P(box(0.035, 0.2, 0.035), 'metalDark', { x: cx + dx, z, y: 0.1 }))
+    solid.push(P(box(0.17, 0.022, cl), 'dark', { x: cx, z: cmz, y: 0.215 }))
+    for (const dx of [-0.1, 0.1]) solid.push(P(box(0.025, 0.045, cl + 0.04), 'metal', { x: cx + dx, z: cmz, y: 0.225 }))
+    for (const z of [cz0, cz1]) solid.push(P(cyl(0.03, 0.03, 0.19, 8), 'metal', { x: cx, z, y: 0.215, rz: Math.PI / 2 }))
     inner.add(mesh(merge(solid)))
     const glow = []
     for (let i = 0; i < 4; i++) {
@@ -531,9 +531,9 @@ export function createIslandScene({ canvas, theme = 'light', reduced = false, mo
     // bantta ilerleyen koli
     const s = 0.15
     depot.box = mesh(merge([P(box(s, s * 0.86, s), 'kraft', { y: (s * 0.86) / 2 }), P(box(s * 0.18, 0.006, s + 0.002), 'kraftDark', { y: s * 0.86 + 0.002 })]))
-    depot.box.position.set(cx0, 0.227, cz)
-    depot.x0 = cx0 + 0.06
-    depot.x1 = cx1 - 0.06
+    depot.box.position.set(cx, 0.227, cz0)
+    depot.z0 = cz0 + 0.06
+    depot.z1 = cz1 - 0.06
     inner.add(depot.box)
   }
 
@@ -650,9 +650,9 @@ export function createIslandScene({ canvas, theme = 'light', reduced = false, mo
     ]
     inner.add(mesh(merge(glow), true))
     // lameller: uzun eksen x, kendi ekseninde döner
-    const slatGeo = merge([P(box(X * 2 - 0.05, 0.014, 0.072), 'lamella')])
+    const slatGeo = merge([P(box(X * 2 - 0.05, 0.012, 0.07), 'metal')])
     geos.push(slatGeo)
-    const n = 7
+    const n = 6
     for (let i = 0; i < n; i++) {
       const m = new Mesh(slatGeo, matSolid)
       if (useShadows) {
@@ -973,7 +973,7 @@ export function createIslandScene({ canvas, theme = 'light', reduced = false, mo
     // depo: koli bantta ilerler, uçlarda belirip kaybolur
     {
       const k = isReduced ? 0.45 : (t * 0.12) % 1
-      depot.box.position.x = depot.x0 + (depot.x1 - depot.x0) * k
+      depot.box.position.z = depot.z0 + (depot.z1 - depot.z0) * k
       depot.box.scale.setScalar(Math.min(1, Math.min(k, 1 - k) * 10))
     }
     // Kento: tarama çizgisi tahtayı süpürür, öneri halkası nefes alır
@@ -990,8 +990,10 @@ export function createIslandScene({ canvas, theme = 'light', reduced = false, mo
     }
     // pergola: lameller yavaşça açılıp kapanır
     {
-      const open = isReduced ? 0.6 : 0.5 + 0.5 * Math.sin(t * 0.35)
-      for (const m of pergola.slats) m.rotation.x = 0.4 + open * 0.95
+      const open = isReduced ? 0.7 : 0.5 + 0.5 * Math.sin(t * 0.35)
+      // Kamera önden ~25° yukarıdan bakıyor: lameller kameradan uzağa (eksi yöne) eğilince
+      // aralar görüş çizgisine paralel olur ve altı görünür. Artı yön aradaki boşluğu kapatıyordu.
+      for (const m of pergola.slats) m.rotation.x = -(0.2 + open * 1.2)
     }
 
     cloudSmall.position.y = 2.45 + Math.sin(t * 0.9) * 0.035
