@@ -54,10 +54,11 @@ const PALETTE = {
     pcb: '#1d5560', pin: '#26323f',
     wood: '#dcb877', woodDark: '#a98452', grid: '#4a3a24', stoneB: '#1b2029', stoneW: '#f7f8fa',
     kraft: '#d9c29b', kraftDark: '#b89a6a', deck: '#e3e9ef', lamella: '#f4f6f9',
+    clad: '#c9a77a', cladDark: '#a5845a', floorIn: '#dfe6ec', seat: '#34435a', solar: '#33465f', solarLine: '#9fb1c4', leaf: '#4b8a7e',
     cloud: '#ffffff', tree0: '#3a7a80', tree1: '#2e6870', trunk: '#6b7a8d',
     // ışıklı (aydınlatılmayan) parçalar
     glass: '#a7dde5', screen: '#d5f1f4', ui: '#0c8494', ui2: '#6a4fd6',
-    slot: '#4fc3d2', uiSoft: '#9fd8e0', pane: '#c4e3e9', monitor: '#1e2d40', scan: '#3fb6c6', trace: '#7fd3dd', conduit: '#8fcbd3', pulse: '#6a4fd6',
+    slot: '#4fc3d2', uiSoft: '#9fd8e0', pane: '#c4e3e9', roomLit: '#e4eff2', bulb: '#4fc3d2', monitor: '#1e2d40', scan: '#3fb6c6', trace: '#7fd3dd', conduit: '#8fcbd3', pulse: '#6a4fd6',
   },
   dark: {
     top0: '#4a5b74', top1: '#44546c', top2: '#51637d',
@@ -70,9 +71,10 @@ const PALETTE = {
     pcb: '#16505c', pin: '#0b1017',
     wood: '#c9a467', woodDark: '#8d6d46', grid: '#2e2212', stoneB: '#0d1117', stoneW: '#e8edf3',
     kraft: '#a89070', kraftDark: '#86704f', deck: '#56667e', lamella: '#c9d3e0',
+    clad: '#8a7257', cladDark: '#6a5640', floorIn: '#2c4656', seat: '#111824', solar: '#18223a', solarLine: '#3b4e68', leaf: '#3f8f86',
     cloud: '#b4c4dc', tree0: '#3f8f9a', tree1: '#327985', trunk: '#56657a',
     glass: '#8eeaff', screen: '#0e3a46', ui: '#3fe0ff', ui2: '#9d85ff',
-    slot: '#3fe0ff', uiSoft: '#3aa6bd', pane: '#2f7f93', monitor: '#0a1822', scan: '#3fe0ff', trace: '#2bc4dc', conduit: '#1c7486', pulse: '#a08bff',
+    slot: '#3fe0ff', uiSoft: '#3aa6bd', pane: '#2f7f93', roomLit: '#1d5260', bulb: '#9ff4ff', monitor: '#0a1822', scan: '#3fe0ff', trace: '#2bc4dc', conduit: '#1c7486', pulse: '#a08bff',
   },
 }
 const ROLES = Object.keys(PALETTE.light)
@@ -669,54 +671,187 @@ export function createIslandScene({ canvas, theme = 'light', reduced = false, mo
     ledHalo = halo(inner, X, 0.53, Z + 0.08, 0.5, '#3fe0ff', 1)
   }
 
-  // Merkez: yazılımcının stüdyosu. Düz çatılı sade yapı, büyük ön camın ardında ışıklı ekranlar, çatıda çanak anten.
+  // Merkez: yazılımcının stüdyosu. Solda tek eğimli çatılı, önü boydan cam çalışma odası
+  // (içeride masa, iki ekran, sandalye, sarkıt lamba, saksı); sağda biraz geride, ahşap
+  // kaplı giriş bölümü (kapı, saçak, aplik). Çatıda güneş panelleri, girişin üstünde çanak
+  // anten ve ucunda ışık yanıp sönen direk. Kamera önden baktığı için ön cephe katmanlı.
   let corePoint
+  let mastMat
+  const matGlassT = new MeshBasicMaterial({ vertexColors: true, transparent: true, opacity: 0.22, depthWrite: false, toneMapped: false })
+  disposables.push(matGlassT)
   {
     const inner = layerGroup('core', [1.8, 1.5, 1.4], 1.62, 1.38)
-    const W = 1.5
-    const D = 1.08
-    const H = 0.86
-    const B = 0.13 // zemin kotu
-    const fz = D / 2
+    const B = 0.13 // zemin kotu (kaide üstü)
+    // çalışma odası
+    const x0 = -0.8
+    const x1 = 0.2
+    const W1 = x1 - x0
+    const cx = (x0 + x1) / 2
+    const D = 1.0
+    const zf = D / 2
+    const zb = -D / 2
+    const Hb = 0.72 // arka duvar
+    const Hf = 0.86 // ön (cam) yüz
+    const t = 0.05 // duvar kalınlığı
+    const slope = Math.atan2(Hf - Hb, D)
+    const yAt = (z) => B + Hb + ((z - zb) / D) * (Hf - Hb)
+    // giriş bölümü
+    const e0 = 0.2
+    const e1 = 0.74
+    const ecx = (e0 + e1) / 2
+    const EW = e1 - e0
+    const ezf = 0.4
+    const ezb = -0.42
+    const eD = ezf - ezb
+    const ecz = (ezf + ezb) / 2
+    const H2 = 0.62
+
     const solid = [
       P(cyl(1.34, 1.38, 0.03, 14), 'plaza', { y: 0.015 }),
       P(box(1.84, 0.1, 1.38), 'plinth', { y: 0.08 }),
-      P(box(W, H, D), 'wall', { y: B + H / 2 }),
-      // ince saçaklı düz çatı ve altında teal çizgi
-      P(box(W + 0.16, 0.055, D + 0.16), 'roof', { y: B + H + 0.028 }),
-      P(box(W + 0.02, 0.025, D + 0.02), 'accent', { y: B + H - 0.012 }),
-      // cam cephe kasası
-      P(box(1.0, 0.035, 0.05), 'frame', { x: -0.2, y: B + 0.06, z: fz + 0.015 }),
-      P(box(1.0, 0.035, 0.05), 'frame', { x: -0.2, y: B + 0.7, z: fz + 0.015 }),
-      P(box(0.035, 0.68, 0.05), 'frame', { x: -0.7, y: B + 0.38, z: fz + 0.015 }),
-      P(box(0.035, 0.68, 0.05), 'frame', { x: 0.3, y: B + 0.38, z: fz + 0.015 }),
-      // masa (camın ardında)
-      P(box(0.86, 0.035, 0.02), 'frame', { x: -0.2, y: B + 0.24, z: fz + 0.012 }),
-      // kapı
-      P(box(0.26, 0.56, 0.02), 'dark', { x: 0.52, y: B + 0.28, z: fz + 0.01 }),
-      // çatı: klima kutusu ve çanak anten
-      P(box(0.26, 0.12, 0.2), 'metal', { x: 0.42, y: B + H + 0.13, z: -0.22 }),
-      P(cyl(0.025, 0.035, 0.16, 6), 'metalDark', { x: -0.42, y: B + H + 0.15, z: -0.18 }),
+      // kapı önünde basamak ve yola uzanan taşlar
+      P(box(0.34, 0.05, 0.12), 'stone', { x: 0.47, y: 0.055, z: 0.75 }),
+      P(box(0.22, 0.02, 0.13), 'stone', { x: 0.5, y: 0.035, z: 0.93, ry: 0.08 }),
+      P(box(0.2, 0.02, 0.12), 'stone', { x: 0.56, y: 0.035, z: 1.1, ry: -0.1 }),
+      // oda: arka duvar, yan duvarlar (eğimli üst kenar)
+      P(box(W1, Hb, t), 'wall', { x: cx, y: B + Hb / 2, z: zb + t / 2 }),
     ]
-    const dish = new CylinderGeometry(0.2, 0.05, 0.08, 10, 1, true)
-    solid.push(P(dish, 'arm', { x: -0.42, y: B + H + 0.3, z: -0.18, rx: -0.55, rz: 0.25 }))
-    solid.push(P(cyl(0.012, 0.012, 0.2, 4), 'metalDark', { x: -0.42, y: B + H + 0.36, z: -0.1, rx: -0.55 }))
+    const sideShape = new Shape()
+    sideShape.moveTo(zb, 0)
+    sideShape.lineTo(zf, 0)
+    sideShape.lineTo(zf, Hf)
+    sideShape.lineTo(zb, Hb)
+    sideShape.lineTo(zb, 0)
+    for (const x of [x0 + t / 2, x1 - t / 2]) {
+      const g = new ExtrudeGeometry(sideShape, { depth: t, bevelEnabled: false })
+      g.translate(0, 0, -t / 2)
+      solid.push(P(g, 'wall', { x, y: B, ry: -Math.PI / 2 }))
+    }
+    // tek eğimli çatı: önde derin saçak, ön kenarda teal şerit
+    const rz0 = zb - 0.06
+    const rz1 = zf + 0.1
+    const rLen = (rz1 - rz0) / Math.cos(slope)
+    const rzc = (rz0 + rz1) / 2
+    const roofT = 0.05
+    solid.push(P(box(W1 + 0.1, roofT, rLen), 'roof', { x: cx, y: yAt(rzc) + roofT / 2, z: rzc, rx: -slope }))
+    solid.push(P(box(W1 + 0.1, 0.026, 0.03), 'accent', { x: cx, y: yAt(rz1) + 0.01, z: rz1 + 0.01, rx: -slope }))
+    // güneş panelleri: çatı eğimine yatık iki sıra
+    for (const [pz, px] of [[-0.18, cx - 0.22], [-0.18, cx + 0.22], [0.22, cx - 0.22], [0.22, cx + 0.22]]) {
+      const y = yAt(pz) + roofT + 0.022
+      solid.push(P(box(0.4, 0.016, 0.34), 'solarLine', { x: px, y, z: pz, rx: -slope }))
+      solid.push(P(box(0.37, 0.018, 0.31), 'solar', { x: px, y: y + 0.002, z: pz, rx: -slope }))
+      for (const k of [-1, 0, 1]) solid.push(P(box(0.005, 0.02, 0.31), 'solarLine', { x: px + k * 0.092, y: y + 0.003, z: pz, rx: -slope }))
+    }
+    // ön cephe: cam kasası (eşik, üst kayıt, iki dikme ve kenarlar)
+    const gH = Hf - 0.02
+    solid.push(P(box(W1, 0.04, 0.06), 'frame', { x: cx, y: B + 0.02, z: zf }))
+    solid.push(P(box(W1, 0.04, 0.06), 'frame', { x: cx, y: B + gH, z: zf }))
+    for (const x of [x0 + 0.02, x0 + 0.19, x1 - 0.19, x1 - 0.02]) solid.push(P(box(0.03, gH, 0.06), 'frame', { x, y: B + gH / 2, z: zf }))
+    // önde alçak çalılar
+    solid.push(P(new IcosahedronGeometry(0.09, 0), 'leaf', { x: x0 + 0.12, y: B + 0.06, z: zf + 0.12, sy: 0.75 }))
+    solid.push(P(new IcosahedronGeometry(0.07, 0), 'tree0', { x: x0 + 0.27, y: B + 0.05, z: zf + 0.11, sy: 0.75, ry: 0.6 }))
+
+    // giriş bölümü: ahşap kaplı gövde, düz çatı ve parapet
+    solid.push(P(box(EW, H2, eD), 'clad', { x: ecx, y: B + H2 / 2, z: ecz }))
+    const door = { x: 0.5, w: 0.2, h: 0.46 }
+    for (let x = e0 + 0.04; x < e1 - 0.02; x += 0.06) {
+      if (Math.abs(x - door.x) < door.w / 2 + 0.02) continue
+      solid.push(P(box(0.012, H2 - 0.02, 0.008), 'cladDark', { x, y: B + H2 / 2, z: ezf + 0.004 }))
+    }
+    solid.push(P(box(EW + 0.06, 0.05, eD + 0.06), 'roof', { x: ecx, y: B + H2 + 0.025, z: ecz }))
+    solid.push(P(box(EW + 0.06, 0.018, 0.02), 'accent', { x: ecx, y: B + H2 + 0.01, z: ezf + 0.035 }))
+    // kapı, kolu, üstünde ince saçak
+    solid.push(P(box(door.w + 0.04, door.h + 0.03, 0.02), 'frame', { x: door.x, y: B + (door.h + 0.03) / 2, z: ezf + 0.006 }))
+    solid.push(P(box(door.w, door.h, 0.02), 'dark', { x: door.x, y: B + door.h / 2, z: ezf + 0.012 }))
+    solid.push(P(box(0.012, 0.1, 0.02), 'metal', { x: door.x + door.w / 2 - 0.035, y: B + 0.24, z: ezf + 0.028 }))
+    solid.push(P(box(door.w + 0.12, 0.022, 0.13), 'roof', { x: door.x, y: B + door.h + 0.07, z: ezf + 0.065 }))
+    // çatıda iklimlendirme kutusu, çanak anten ve direk
+    const rTop = B + H2 + 0.05
+    solid.push(P(box(0.16, 0.08, 0.14), 'metal', { x: e1 - 0.13, y: rTop + 0.04, z: ezb + 0.14 }))
+    solid.push(P(cyl(0.018, 0.026, 0.12, 6), 'metalDark', { x: e0 + 0.14, y: rTop + 0.06, z: ezb + 0.16 }))
+    solid.push(P(new CylinderGeometry(0.12, 0.03, 0.04, 12), 'arm', { x: e0 + 0.14, y: rTop + 0.16, z: ezb + 0.19, rx: 0.6, rz: -0.25 }))
+    solid.push(rod(new Vector3(e0 + 0.14, rTop + 0.14, ezb + 0.18), new Vector3(e0 + 0.16, rTop + 0.22, ezb + 0.3), 0.006, 'metalDark', 4))
+    const mastTop = new Vector3(e1 - 0.1, rTop + 0.42, ezb + 0.32)
+    solid.push(rod(new Vector3(mastTop.x, rTop, mastTop.z), mastTop, 0.009, 'metalDark', 5))
+    for (const h of [0.14, 0.26]) solid.push(P(box(0.08, 0.006, 0.006), 'metalDark', { x: mastTop.x, y: rTop + h, z: mastTop.z }))
     inner.add(mesh(merge(solid)))
-    const glow = [
-      // içerinin ışığı: cam
-      P(box(0.98, 0.64, 0.015), 'pane', { x: -0.2, y: B + 0.38, z: fz + 0.004 }),
-      P(box(0.015, 0.34, 0.6), 'pane', { x: W / 2 + 0.004, y: B + 0.48, z: -0.08 }),
-      // iki ekran ve satırları
-      P(box(0.36, 0.22, 0.012), 'monitor', { x: -0.43, y: B + 0.4, z: fz + 0.014 }),
-      P(box(0.36, 0.22, 0.012), 'monitor', { x: 0.02, y: B + 0.4, z: fz + 0.014 }),
+
+    // oda içi: gölge almaz ki cam ardında bulanık durmasın. Kamera yukarıdan baktığı için
+    // masa camın ortasına yakın ve alçak: ekranlar saçağın altından görünsün.
+    const dz = -0.2 // masa ekseni
+    const dY = 0.2 // masa yüksekliği
+    const mY = B + dY + 0.1 // ekran merkezi
+    const mz = dz - 0.05
+    const room = [
+      P(box(W1 - 2 * t, 0.012, D - t - 0.02), 'floorIn', { x: cx, y: B + 0.006, z: -0.01 }),
+      // masa: tabla ve ayaklar
+      P(box(0.64, 0.024, 0.19), 'wall', { x: cx, y: B + dY, z: dz }),
+      P(box(0.022, dY, 0.17), 'frame', { x: cx - 0.3, y: B + dY / 2, z: dz }),
+      P(box(0.022, dY, 0.17), 'frame', { x: cx + 0.3, y: B + dY / 2, z: dz }),
+      // iki ekranın kasası ve ayakları
+      P(box(0.24, 0.15, 0.016), 'frame', { x: cx - 0.13, y: mY, z: mz - 0.008, ry: 0.12 }),
+      P(box(0.24, 0.15, 0.016), 'frame', { x: cx + 0.13, y: mY, z: mz - 0.008, ry: -0.12 }),
+      P(box(0.02, 0.06, 0.02), 'frame', { x: cx - 0.13, y: B + dY + 0.03, z: mz - 0.01 }),
+      P(box(0.02, 0.06, 0.02), 'frame', { x: cx + 0.13, y: B + dY + 0.03, z: mz - 0.01 }),
+      // klavye
+      P(box(0.2, 0.008, 0.06), 'metal', { x: cx, y: B + dY + 0.016, z: dz + 0.05 }),
+      // sandalye: sırtı bize dönük
+      P(cyl(0.012, 0.012, 0.1, 5), 'metalDark', { x: cx + 0.02, y: B + 0.05, z: dz + 0.22 }),
+      P(cyl(0.075, 0.075, 0.012, 5), 'metalDark', { x: cx + 0.02, y: B + 0.01, z: dz + 0.22 }),
+      P(box(0.16, 0.028, 0.14), 'seat', { x: cx + 0.02, y: B + 0.115, z: dz + 0.22 }),
+      P(box(0.16, 0.15, 0.028), 'seat', { x: cx + 0.02, y: B + 0.2, z: dz + 0.3, rx: -0.12 }),
+      // saksıda bitki (sol ön köşe) ve sarkıt lamba
+      P(cyl(0.045, 0.035, 0.09, 8), 'kraftDark', { x: x0 + 0.13, y: B + 0.045, z: 0.2 }),
+      P(new IcosahedronGeometry(0.085, 0), 'leaf', { x: x0 + 0.13, y: B + 0.15, z: 0.2, sy: 1.3 }),
+      P(cyl(0.003, 0.003, 0.2, 3), 'metalDark', { x: cx, y: yAt(dz) - 0.1, z: dz }),
+      P(new ConeGeometry(0.06, 0.05, 8, 1, true), 'dark', { x: cx, y: yAt(dz) - 0.21, z: dz }),
     ]
-    const lines = [[-0.5, 0.47, 0.16, 'ui'], [-0.46, 0.43, 0.2, 'uiSoft'], [-0.46, 0.39, 0.12, 'ui2'], [-0.5, 0.35, 0.18, 'uiSoft'],
-      [-0.05, 0.47, 0.12, 'ui2'], [-0.01, 0.43, 0.2, 'uiSoft'], [-0.01, 0.39, 0.16, 'ui'], [-0.05, 0.35, 0.1, 'uiSoft']]
-    for (const [x, y, w, role] of lines) glow.push(P(box(w, 0.018, 0.006), role, { x: x + w / 2 - 0.08, y: B + y, z: fz + 0.022 }))
+    const roomMesh = mesh(merge(room))
+    roomMesh.receiveShadow = false
+    roomMesh.castShadow = false
+    inner.add(roomMesh)
+
+    const glow = [
+      // içeriyi aydınlatan arka duvar yüzü
+      P(box(W1 - 2 * t, Hb - 0.02, 0.006), 'roomLit', { x: cx, y: B + (Hb - 0.02) / 2, z: zb + t + 0.004 }),
+      // ekranlar
+      P(box(0.218, 0.128, 0.006), 'monitor', { x: cx - 0.13, y: mY, z: mz, ry: 0.12 }),
+      P(box(0.218, 0.128, 0.006), 'monitor', { x: cx + 0.13, y: mY, z: mz, ry: -0.12 }),
+      // lamba ampulü ve kapı apliği
+      P(new IcosahedronGeometry(0.022, 0), 'bulb', { x: cx, y: yAt(dz) - 0.235, z: dz }),
+      P(box(0.04, 0.05, 0.02), 'bulb', { x: door.x - door.w / 2 - 0.06, y: B + 0.38, z: ezf + 0.014 }),
+    ]
+    // ekranlarda kod satırları
+    const code = [[0.045, 0.1, 'ui'], [0.022, 0.13, 'uiSoft'], [0, 0.08, 'ui2'], [-0.022, 0.11, 'uiSoft'], [-0.045, 0.06, 'ui']]
+    for (const [mx, ry] of [[cx - 0.13, 0.12], [cx + 0.13, -0.12]]) {
+      code.forEach(([dy, w, role], i) => {
+        const indent = i % 2 ? 0.02 : 0
+        const lx = -0.085 + indent + w / 2
+        const g = P(box(w, 0.011, 0.004), role, { x: lx, y: dy, z: 0.006 })
+        g.applyMatrix4(new Matrix4().makeRotationY(ry))
+        g.translate(mx, mY, mz)
+        glow.push(g)
+      })
+    }
     inner.add(mesh(merge(glow), true))
-    halo(inner, -0.2, 0.5, fz + 0.3, 2.3, '#3fe0ff', 0.5)
-    corePoint = new PointLight('#5fe6ff', 0, 4.5, 1.6)
-    corePoint.position.set(-0.2, 0.5, fz + 0.55)
+
+    // ön cam: yarı saydam
+    const glass = mesh(merge([P(box(W1 - 0.04, gH - 0.04, 0.008), 'glass', { x: cx, y: B + gH / 2, z: zf + 0.005 })]), true)
+    glass.material = matGlassT
+    glass.renderOrder = 1
+    inner.add(glass)
+
+    // direğin ucunda yanıp sönen ışık
+    mastMat = new MeshBasicMaterial({ toneMapped: false })
+    disposables.push(mastMat)
+    const mastLed = new Mesh(new IcosahedronGeometry(0.018, 1), mastMat)
+    mastLed.position.copy(mastTop).add(new Vector3(0, 0.015, 0))
+    inner.add(mastLed)
+    disposables.push(mastLed.geometry)
+
+    halo(inner, cx, 0.5, zf + 0.25, 2.1, '#3fe0ff', 0.45)
+    corePoint = new PointLight('#5fe6ff', 0, 3.2, 1.6)
+    corePoint.position.set(cx, B + 0.5, zf - 0.25)
     inner.add(corePoint)
   }
 
@@ -764,6 +899,7 @@ export function createIslandScene({ canvas, theme = 'light', reduced = false, mo
     bestMat.color.set(currentTheme === 'dark' ? '#3fe0ff' : '#0c8494')
     anaMat.color.set(currentTheme === 'dark' ? '#a08bff' : '#6a4fd6')
     matCloud.opacity = currentTheme === 'dark' ? 0.82 : 1
+    matGlassT.opacity = currentTheme === 'dark' ? 0.16 : 0.24
     matCloud.emissive.set(currentTheme === 'dark' ? '#1c2a40' : '#000000')
     for (const { sp, strength } of glowSprites) sp.material.opacity = Lt.glow * strength
     for (const L of Object.values(layers)) L.ringMat.color.set(currentTheme === 'dark' ? '#3fe0ff' : '#0c8494')
@@ -881,6 +1017,8 @@ export function createIslandScene({ canvas, theme = 'light', reduced = false, mo
     const on = isReduced ? 1 : Math.pow(Math.max(0, Math.sin(t * 2.4)), 3)
     ledMat.color.set(Lt.led[0]).lerp(tmp.set(Lt.led[1]), on)
     ledHalo.material.opacity = Lt.glow * (0.25 + 0.75 * on)
+    const blink = isReduced ? 1 : (t % 2.4) < 0.18 ? 1 : 0
+    mastMat.color.set(Lt.led[0]).lerp(tmp.set(Lt.led[1]), blink)
 
     // vurgu
     for (const L of Object.values(layers)) {
