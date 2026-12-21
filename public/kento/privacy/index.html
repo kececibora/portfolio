@@ -31,7 +31,7 @@
 <main>
 <p class="langlink"><a href="/kento/gizlilik/">Türkçe sürüm</a></p>
 <h1>Privacy Policy — Kento</h1>
-<p><strong>Last updated:</strong> 17 December 2026 <strong>App:</strong> Kento (<code>com.borakececi.offlinebadukai</code>) <strong>Data controller:</strong> Lysa Software Media — Bora Kececi <strong>Contact:</strong> rbkececi@gmail.com</p>
+<p><strong>Last updated:</strong> 21 December 2026 <strong>App:</strong> Kento (<code>com.borakececi.offlinebadukai</code>) <strong>Data controller:</strong> Lysa Software Media — Bora Kececi <strong>Contact:</strong> rbkececi@gmail.com</p>
 <hr>
 <h2>In short</h2>
 <p>Kento works offline. The AI analysis runs on your own phone&#x27;s processor, and your games, analyses and photos <strong>stay on your device</strong>. There are no ads and no usage tracking.</p>
@@ -44,7 +44,7 @@
 <tr><th>data</th><th>why</th><th>where</th></tr>
 <tr><td>Game records (SGF)</td><td>The core function of the app</td><td>App folder on device</td></tr>
 <tr><td>Analysis results and mistake drills</td><td>So they need not be recomputed, and to show your progress</td><td>App folder on device</td></tr>
-<tr><td>An unfinished live recording (moves and board corners)</td><td>To resume it if the app closes</td><td>App folder on device</td></tr>
+<tr><td>An unfinished live recording (moves, board corners and the last camera frame used for tracking)</td><td>To resume it if the app closes</td><td>App folder on device</td></tr>
 <tr><td>Game video</td><td>To read the moves and check them later</td><td>Only if &quot;Keep the source video&quot; is ticked, on the device with the game</td></tr>
 <tr><td>Your OGS, Fox and KGS usernames</td><td>So you need not type them each time</td><td>Device preferences (see 1.6)</td></tr>
 <tr><td>Settings (language, sound, display)</td><td>To remember your preferences</td><td>Device preferences</td></tr>
@@ -100,6 +100,7 @@
 <p><strong>Automatic OGS check:</strong> once your OGS username is saved, Kento asks OGS whether you have new games when you open the app (at most once every 30 minutes). Fox is not checked automatically; when you open the Fox screen, the list is refreshed with the saved nickname.</p>
 <p><strong>To stop this,</strong> tap the remove button next to the username on the My online games screen.</p>
 <p><strong>KGS (gokgs.com):</strong> KGS gives game lists only to people who are signed in, so you also type your password. Your username, password and IP address go straight from your phone to KGS; they do not reach us. Your password is not saved on the device and is forgotten when the app closes; your username is remembered on the device, as with the other sites. The app connects to KGS only when you tap &quot;Fetch games&quot;, or when you reopen the KGS screen after typing your password. A game file you download may include the chat from the game.</p>
+<p><strong>Live broadcast on OGS:</strong> If you choose &quot;Broadcast live on OGS&quot; while recording, you type your OGS username and password. Both go, with your IP address, straight from your phone to OGS; they do not reach us. Your password is not saved on the device and is not kept after sign-in. So you are not asked for the password next time, the session key OGS issues (a cookie) and your user number are kept in the phone&#x27;s encrypted storage (the iOS Keychain, or an area encrypted with the Android Keystore); they are not sent to us and are not backed up. &quot;Sign out&quot; in the broadcast window deletes them; if the OGS session ends on its own, the app deletes them too and asks for your password once more. On an iPhone, deleting the app does not always delete this record, so use &quot;Sign out&quot; first. Your username is remembered on the device, as for the other sites. The recorded moves, the player names you type and the date go to a demo board opened on your OGS account. No camera images are sent. The board is public on OGS: anyone with the link can watch it, and it stays on your account after the broadcast; you can delete it on OGS. If you type your opponent&#x27;s name, it is public too, so ask them first. OGS&#x27;s own privacy policy covers the board and the broadcast.</p>
 <h3>1.7 Open from link and pro games</h3>
 <ul><li><strong>Open from link:</strong> the app connects to the server of the address you paste, and that server sees your IP address.</li><li><strong>Pro game archive:</strong> packs are downloaded from our Firebase Hosting address. Google keeps IP addresses for a few months to detect abuse. Nothing about who you are is sent.</li></ul>
 <h3>1.8 If you write to us</h3>
@@ -138,7 +139,7 @@
 <tr><td>Google (Firebase Crashlytics)</td><td>Error reports</td><td>USA and other countries where Google has data centers</td></tr>
 <tr><td>Google (Firebase Hosting)</td><td>Downloading pro game packs</td><td>USA and other countries where Google has data centers</td></tr>
 <tr><td>Google (ML Kit, Android only)</td><td>Technical measurements of the face check</td><td>USA and other countries where Google has data centers</td></tr>
-<tr><td>OGS (online-go.com)</td><td>The game list you ask for</td><td>Outside Türkiye</td></tr>
+<tr><td>OGS (online-go.com)</td><td>The game list you ask for; if you broadcast, your OGS sign-in and the broadcast moves</td><td>Outside Türkiye</td></tr>
 <tr><td>Fox (foxwq.com)</td><td>The game list you ask for</td><td>China</td></tr>
 <tr><td>KGS (gokgs.com)</td><td>Your KGS sign-in and the game list you ask for</td><td>Outside Türkiye</td></tr>
 <tr><td>Apple App Store / Google Play</td><td>Purchases</td><td>Under the store&#x27;s own terms</td></tr>
