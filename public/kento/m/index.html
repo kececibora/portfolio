@@ -1,0 +1,368 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Kento Go</title>
+<meta name="robots" content="noindex">
+<meta name="referrer" content="no-referrer">
+<meta name="theme-color" content="#14110e">
+<meta property="og:title" content="Kento Go">
+<meta property="og:image" content="https://www.rbkececi.com/kento/indir/kento-icon.webp">
+<link rel="icon" href="/kento/indir/kento-icon.webp">
+<!--
+  "Rakibinle paylas" QR'inin actigi sayfa. Mac adresin # sonrasinda gelir,
+  sunucuya gitmez; burada hicbir yere istek atilmaz. Cozucu: mac.js.
+  Tas, ahsap ve cizgi renkleri uygulamadan (board_painter.dart, AppColors);
+  masa.webp uygulamanin zemin dokusu.
+-->
+<style>
+  @font-face {
+    font-family: 'Cinzel'; src: url('/kento/indir/cinzel.woff2') format('woff2');
+    font-weight: 400 900; font-display: swap;
+  }
+  :root {
+    color-scheme: dark;
+    --parchment: #F0E3C7; --brass: #C79E61; --brass-deep: #A37340; --muted: #B3A488;
+    --panel: rgba(43,40,33,.94); --edge: rgba(199,158,97,.24);
+    --side: clamp(270px, min(100vw - 16px, 100vh - 322px), 760px);
+  }
+  @supports (height: 1dvh) { :root { --side: clamp(270px, min(100vw - 16px, 100dvh - 322px), 760px); } }
+  * { box-sizing: border-box; min-width: 0; }
+  [hidden] { display: none !important; }
+  html { background: #14110e; }
+  body {
+    margin: 0; min-height: 100vh; min-height: 100dvh; color: var(--parchment);
+    font: 16px/1.4 -apple-system, 'Segoe UI', Roboto, sans-serif;
+    display: grid; place-items: center;
+    padding: max(10px, env(safe-area-inset-top)) max(8px, env(safe-area-inset-right)) max(18px, env(safe-area-inset-bottom)) max(8px, env(safe-area-inset-left));
+  }
+  /* Zemin ayri katmanda: iOS'ta background-attachment: fixed takiliyor. */
+  body::before {
+    content: ''; position: fixed; inset: 0; z-index: -1;
+    background:
+      radial-gradient(ellipse 75% 60% at 50% 40%, rgba(120,84,44,.34), rgba(20,17,14,.62) 60%, rgba(12,10,8,.9)),
+      url('/kento/m/masa.webp') center / 560px, #14110e;
+  }
+  main { width: 100%; }
+
+  #game { display: grid; gap: 10px; justify-content: center; grid-template-columns: minmax(0, max(var(--side), min(100vw - 16px, 440px))); }
+  #board { width: var(--side); max-width: 100%; justify-self: center; }
+  .players { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+  .player {
+    display: flex; align-items: center; gap: 10px; padding: 8px 12px; min-height: 54px;
+    background: var(--panel); border: 1px solid var(--edge); border-radius: 14px;
+  }
+  .player svg { flex: none; width: 30px; height: 30px; }
+  .player b { display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; overflow: hidden; font-size: 16px; line-height: 1.2; overflow-wrap: break-word; }
+  .player small { display: block; color: var(--muted); font-size: 13.5px; }
+  .turn { border-color: var(--brass); }
+
+  #board { position: relative; aspect-ratio: 1; cursor: pointer; touch-action: manipulation; -webkit-tap-highlight-color: transparent; }
+  #board svg { position: absolute; inset: 0; width: 100%; height: 100%; display: block; }
+  #wood { border-radius: 12px; box-shadow: 0 5px 0 #5d4322, 0 6px 0 #33240f, 0 20px 34px rgba(0,0,0,.6); }
+  .drop { transform-box: fill-box; transform-origin: center; animation: drop .16s ease-out; }
+  @keyframes drop { from { transform: scale(1.22); opacity: .25; } }
+
+  .panel { background: var(--panel); border: 1px solid var(--edge); border-radius: 18px; padding: 8px 12px; margin-top: 8px; }
+  .row { display: flex; align-items: center; gap: 12px; }
+  .count { font: 700 16px/1 'Cinzel', Georgia, serif; white-space: nowrap; min-width: 5.6em; text-align: right; }
+  input[type=range] { flex: 1; height: 34px; margin: 0; background: none; -webkit-appearance: none; appearance: none; cursor: pointer; }
+  input::-webkit-slider-runnable-track { height: 6px; border-radius: 3px; background: linear-gradient(90deg, var(--brass) var(--p, 0%), rgba(240,227,199,.17) var(--p, 0%)); }
+  input::-webkit-slider-thumb { -webkit-appearance: none; width: 24px; height: 24px; margin-top: -9px; border-radius: 50%; border: 0; background: radial-gradient(circle at 34% 30%, #FFF2D8, #EDE4D2 45%, #CDBF9F); box-shadow: 0 2px 6px rgba(0,0,0,.6); }
+  input::-moz-range-track { height: 6px; border-radius: 3px; background: rgba(240,227,199,.17); }
+  input::-moz-range-progress { height: 6px; border-radius: 3px; background: var(--brass); }
+  input::-moz-range-thumb { width: 24px; height: 24px; border-radius: 50%; border: 0; background: radial-gradient(circle at 34% 30%, #FFF2D8, #EDE4D2 45%, #CDBF9F); }
+  .nav { display: flex; align-items: center; justify-content: space-between; max-width: 400px; margin: 0 auto; }
+  .nav button { width: 48px; height: 48px; display: grid; place-items: center; border: 0; border-radius: 50%; background: none; color: var(--parchment); cursor: pointer; padding: 0; }
+  .nav button:disabled { opacity: .28; cursor: default; }
+  .nav svg { width: 26px; height: 26px; }
+  #play { background: linear-gradient(180deg, #DDB97F, var(--brass-deep)); color: #1A1714; box-shadow: 0 3px 10px rgba(0,0,0,.45); }
+
+  .result { margin: 6px 0 0; text-align: center; font-size: 20px; line-height: 1.25; font-weight: 700; text-wrap: balance; }
+  .meta { margin: 0; text-align: center; color: var(--muted); font-size: 14.5px; }
+  .acts { display: grid; gap: 14px; margin-top: 6px; justify-items: center; }
+  .acts .btn { width: 100%; }
+  .acts p { margin: 6px 0 -4px; text-align: center; font-size: 16px; text-wrap: balance; }
+  .stores { display: flex; flex-wrap: wrap; gap: 12px; align-items: center; justify-content: center; }
+  .stores a { border-radius: 10px; }
+  .stores img { display: block; }
+  #ios img { height: 50px; }
+  /* Google'in rozeti kendi icinde bos kenar tasiyor. */
+  #android img { height: 74px; margin: -12px -10px; }
+  .bar {
+    display: flex; align-items: center; gap: 11px; padding: 7px 8px 7px 7px; border-radius: 16px; text-decoration: none; color: inherit;
+    background: linear-gradient(90deg, rgba(110,76,38,.95), rgba(58,43,28,.95)); border: 1px solid rgba(199,158,97,.45);
+  }
+  .bar img { flex: none; border-radius: 11px; display: block; }
+  .bar span { flex: 1; }
+  .bar b { display: block; font: 800 18px/1.15 'Cinzel', Georgia, serif; }
+  .bar small { display: block; font-size: 13.5px; line-height: 1.25; color: #DCCBA9; }
+  .bar i { flex: none; font-style: normal; font-weight: 700; padding: 10px 18px; border-radius: 999px; color: #1A1714; background: linear-gradient(180deg, #E8C78F, #B98849); }
+  .btn {
+    min-height: 50px; padding: 8px 12px; border-radius: 14px; font: 700 16px/1.2 -apple-system, 'Segoe UI', Roboto, sans-serif;
+    display: flex; align-items: center; justify-content: center; gap: 9px; text-align: center; text-decoration: none; cursor: pointer;
+    background: var(--panel); color: var(--parchment); border: 1px solid rgba(199,158,97,.5);
+  }
+  .btn svg { flex: none; width: 20px; height: 20px; color: var(--brass); }
+  .gold { background: linear-gradient(180deg, #DDB97F, var(--brass-deep)); color: #1A1714; border-color: transparent; }
+  .gold svg { color: inherit; }
+  :focus-visible { outline: 2px solid var(--brass); outline-offset: 3px; }
+  #board:focus-visible { border-radius: 12px; }
+  @media (hover: hover) { .btn:hover, #play:hover, .bar:hover { filter: brightness(1.1); } .nav button:hover:enabled:not(#play) { background: rgba(240,227,199,.08); } }
+
+  /* Genis ekran ve yan tutulan telefon: tahta solda, geri kalani sagda. */
+  @media (min-width: 900px), (min-width: 560px) and (max-height: 520px) {
+    :root { --side: clamp(270px, min(100vh - 40px, 100vw - 340px), 860px); }
+    #game { grid-template-columns: var(--side) minmax(260px, 340px); gap: 0 clamp(20px, 3vw, 44px); align-items: center; }
+    #board { grid-column: 1; grid-row: 1; }
+    #game { align-items: start; } #board { position: sticky; top: 14px; }
+    .info { grid-column: 2; grid-row: 1; display: flex; flex-direction: column; gap: 12px; }
+    .players { grid-template-columns: 1fr; }
+  }
+  @media (min-width: 900px) and (min-height: 521px) { #game { align-items: center; } .result { font-size: 25px; margin-top: 10px; } .info { gap: 16px; } }
+  /* Dar ekranda bilgi kutusu dagilir: oyuncular tahtanin ustune cikar. */
+  @media (max-width: 899px) and (min-height: 521px), (max-width: 559px) {
+    .info { display: contents; }
+    .bar { order: -2; } .players { order: -1; }
+    #board { order: 0; } .panel { order: 1; } .result { order: 2; } .meta { order: 3; } .acts { order: 4; }
+  }
+  @media (max-width: 379px) {
+    .player { padding: 7px 9px; gap: 8px; } .player svg { width: 24px; height: 24px; } .player b { font-size: 14.5px; }
+  }
+  @media (min-width: 560px) and (max-height: 520px) {
+    .players { grid-template-columns: 1fr 1fr; } .panel { order: 1; margin: 0; } .result, .meta { order: 2; margin: 0; } .acts { order: 3; }
+  }
+  .bad { max-width: 330px; text-align: center; padding: 20px; }
+  .bad > img { border-radius: 26px; box-shadow: 0 12px 34px rgba(0,0,0,.6); }
+  .bad p { font-size: 18px; margin: 22px 0; text-wrap: balance; }
+  @media (prefers-reduced-motion: reduce) { .drop { animation: none; } }
+</style>
+</head>
+<body>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs>
+  <radialGradient id="gB" cx=".34" cy=".32" r=".675"><stop stop-color="#AA9C86"/><stop offset=".42" stop-color="#11100F"/><stop offset="1" stop-color="#3B3731"/></radialGradient>
+  <radialGradient id="gW" cx=".34" cy=".32" r=".675"><stop stop-color="#FFF2D8"/><stop offset=".42" stop-color="#EDE4D2"/><stop offset="1" stop-color="#CDBF9F"/></radialGradient>
+  <radialGradient id="gS"><stop offset=".62" stop-opacity=".5"/><stop offset="1" stop-opacity="0"/></radialGradient>
+  <g id="sB"><circle cy="4" r="23" fill="url(#gS)"/><circle r="18.8" fill="url(#gB)" stroke="#1A1714" stroke-opacity=".55" stroke-width=".8"/></g>
+  <g id="sW"><circle cy="4" r="23" fill="url(#gS)"/><circle r="18.8" fill="url(#gW)" stroke="#1A1714" stroke-opacity=".25" stroke-width=".8"/></g>
+</defs></svg>
+
+<main id="game" hidden>
+  <div id="board"></div>
+  <div class="info">
+    <a class="bar" href="/kento/indir">
+      <img src="/kento/indir/kento-icon.webp" alt="" width="42" height="42">
+      <span><b>Kento Go</b><small data-t="foot"></small></span>
+      <i data-t="getShort"></i>
+    </a>
+    <div class="players">
+      <div class="player" id="pB"><svg viewBox="-24 -22 48 48" aria-hidden="true"><use href="#sB"/></svg><div><b id="nB"></b><small id="cB"></small></div></div>
+      <div class="player" id="pW"><svg viewBox="-24 -22 48 48" aria-hidden="true"><use href="#sW"/></svg><div><b id="nW"></b><small id="cW"></small></div></div>
+    </div>
+    <p class="result" id="result" hidden></p>
+    <p class="meta" id="meta"></p>
+    <div class="panel">
+      <div class="row"><input id="slider" type="range" min="0" step="1"><span class="count" id="count"></span></div>
+      <div class="nav">
+        <button id="first"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 5v14M18 5l-7 7 7 7"/></svg></button>
+        <button id="prev"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg></button>
+        <button id="play"></button>
+        <button id="next"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 5l7 7-7 7"/></svg></button>
+        <button id="last"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M18 5v14M6 5l7 7-7 7"/></svg></button>
+      </div>
+    </div>
+    <div class="acts">
+      <button class="btn" id="sgf"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 3h8l5 5v13H6zM14 3v5h5"/></svg><span data-t="sgf"></span></button>
+      <p data-t="own"></p>
+      <div class="stores">
+        <a id="ios" href="https://apps.apple.com/app/id6802888984"><img src="/kento/indir/app-store.svg" alt="App Store"></a>
+        <a id="android" href="https://play.google.com/store/apps/details?id=com.borakececi.offlinebadukai"><img src="/kento/indir/google-play.png" alt="Google Play"></a>
+      </div>
+    </div>
+  </div>
+</main>
+<main id="bad" class="bad" hidden>
+  <img src="/kento/indir/kento-icon.webp" alt="" width="112" height="112">
+  <p data-t="bad"></p>
+  <a class="btn gold" href="/kento/indir"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 4v11M7 11l5 5 5-5M5 20h14"/></svg><span data-t="get"></span></a>
+</main>
+<script src="/kento/m/mac.js"></script>
+<script>
+(function () {
+  var TR = {
+    get: "Kento'yu indir", getShort: 'İndir', own: 'Sen de maçlarını Kento ile kaydet. Kayıt ücretsiz.', sgf: 'Maçı SGF olarak indir', foot: 'Bu maç Kento ile kaydedildi.',
+    bad: 'Bağlantı eksik ya da bozuk. Rakibinden yeniden göndermesini iste.',
+    B: 'Siyah', W: 'Beyaz', first: 'Başa dön', prev: 'Önceki hamle', next: 'Sonraki hamle',
+    last: 'Sona git', play: 'Oynat', pause: 'Durdur', slider: 'Hamle', board: 'Go tahtası',
+    pass: 'pas', cap: '{n} esir', moves: '{n} hamle', komi: 'Komi {n}', handicap: '{n} taş handikap',
+    points: '{w} {n} puanla kazandı', resign: '{l} terk etti, {w} kazandı', time: '{l} süreyi aştı, {w} kazandı',
+    won: '{w} kazandı', draw: 'Berabere'
+  };
+  var EN = {
+    get: 'Get Kento', getShort: 'Get', own: 'Record your own games with Kento. Recording is free.', sgf: 'Download game as SGF', foot: 'This game was recorded with Kento.',
+    bad: 'This link is incomplete or broken. Ask your opponent to send it again.',
+    B: 'Black', W: 'White', first: 'First move', prev: 'Previous move', next: 'Next move',
+    last: 'Last move', play: 'Play', pause: 'Pause', slider: 'Move', board: 'Go board',
+    pass: 'pass', cap: '{n} captured', moves: '{n} moves', komi: 'Komi {n}', handicap: '{n} handicap stones',
+    points: '{w} won by {n} points', resign: '{w} won by resignation', time: '{w} won on time',
+    won: '{w} won', draw: 'Draw'
+  };
+  var PLAY = '<svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M8 5.2v13.6a.8.8 0 0 0 1.2.7l11-6.8a.8.8 0 0 0 0-1.4l-11-6.8a.8.8 0 0 0-1.2.7z"/></svg>';
+  var PAUSE = '<svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><rect x="6" y="5" width="4.4" height="14" rx="1.2"/><rect x="13.6" y="5" width="4.4" height="14" rx="1.2"/></svg>';
+  var tr = /^tr\b/i.test(navigator.language || ''), T = tr ? TR : EN;
+  function $(id) { return document.getElementById(id); }
+  function t(k, a) { return T[k].replace(/\{(\w)\}/g, function (_, x) { return a[x]; }); }
+  function num(v) { return tr ? String(v).replace('.', ',') : String(v); }
+  document.documentElement.lang = tr ? 'tr' : 'en';
+  document.querySelectorAll('[data-t]').forEach(function (e) { e.textContent = T[e.dataset.t]; });
+  ['first', 'prev', 'next', 'last'].forEach(function (k) { $(k).setAttribute('aria-label', T[k]); });
+  $('slider').setAttribute('aria-label', T.slider);
+
+  /* Telefonda yalniz kendi magazasi; bilgisayarda ikisi. */
+  var ua = navigator.userAgent || '';
+  if (/iPhone|iPad|iPod/i.test(ua) || (/Macintosh/.test(ua) && navigator.maxTouchPoints > 1)) $('android').hidden = true;
+  else if (/Android/i.test(ua)) $('ios').hidden = true;
+
+  var g, all, at = 0, timer = 0, C = 40, M = 46;
+  function xy(p) { return [M + (p % g.size) * C, M + Math.floor(p / g.size) * C]; }
+
+  /* Ahsap, cizgiler ve koordinatlar bir kez; hamlede yalniz taslar. */
+  function surface() {
+    var n = g.size, W = M * 2 + C * (n - 1), a = M, z = W - M, s = '', i, k;
+    var L = 'ABCDEFGHJKLMNOPQRSTUVWXYZ';
+    s += '<svg id="wood" viewBox="0 0 ' + W + ' ' + W + '" aria-hidden="true"><defs><linearGradient id="wd" x2="1" y2="1">' +
+      '<stop stop-color="#BC965F"/><stop offset=".5" stop-color="#A67F4A"/><stop offset="1" stop-color="#8A6636"/></linearGradient></defs>' +
+      '<rect width="' + W + '" height="' + W + '" fill="url(#wd)"/><g fill="none" stroke="#5B3E1B" stroke-opacity=".13">';
+    for (i = 0; i < 46; i++) {
+      var x = (i + .5 + Math.sin(i * 12.9) * .4) * W / 46, d = 9 * Math.sin(i * .55), e = 7 * Math.cos(i * .8);
+      s += '<path stroke-width="' + (1 + 1.6 * Math.abs(Math.sin(i * 2.3))).toFixed(1) + '" d="M' + x.toFixed(1) + ' 0C' +
+        (x + d).toFixed(1) + ' ' + W * .3 + ' ' + (x - e).toFixed(1) + ' ' + W * .65 + ' ' + (x + d / 2).toFixed(1) + ' ' + W + '"/>';
+    }
+    s += '</g><rect x="1" y="1" width="' + (W - 2) + '" height="' + (W - 2) + '" rx="' + W * .016 + '" fill="none" stroke="#FFE9C0" stroke-opacity=".22" stroke-width="2"/><g stroke="#2A1F14" stroke-opacity=".8" stroke-linecap="square">';
+    for (i = 0; i < n; i++) {
+      k = M + i * C;
+      s += '<path stroke-width="' + (i % (n - 1) ? 1.7 : 3) + '" d="M' + k + ' ' + a + 'V' + z + 'M' + a + ' ' + k + 'H' + z + '"/>';
+    }
+    s += '</g><g fill="#2A1F14" fill-opacity=".9">';
+    var h = n >= 13 ? [3, (n - 1) / 2, n - 4] : n >= 7 ? [2, (n - 1) / 2, n - 3] : [];
+    h.forEach(function (p) { h.forEach(function (q) {
+      if (p % 1 || q % 1) return;
+      s += '<circle cx="' + (M + p * C) + '" cy="' + (M + q * C) + '" r="4.2"/>';
+    }); });
+    s += '</g><g fill="#2A1F14" fill-opacity=".78" font-family="-apple-system,Segoe UI,Roboto,sans-serif" font-size="14.5" font-weight="700" text-anchor="middle">';
+    for (i = 0; i < n; i++) {
+      k = M + i * C;
+      s += '<text x="' + k + '" y="19">' + L[i] + '</text><text x="' + k + '" y="' + (W - 9) + '">' + L[i] + '</text>' +
+        '<text x="14" y="' + (k + 5) + '">' + (n - i) + '</text><text x="' + (W - 14) + '" y="' + (k + 5) + '">' + (n - i) + '</text>';
+    }
+    $('board').innerHTML = s + '</g></svg><svg viewBox="0 0 ' + W + ' ' + W + '" role="img" aria-label="' + T.board + '" id="stones"></svg>';
+  }
+
+  function draw(fresh) {
+    var n = g.size, b = all[at], m = at ? g.moves[at - 1] : null, pass = m && m[1] === n * n;
+    var s = '', on = { B: 0, W: 0 }, put = { B: g.black.length, W: g.white.length }, i, c;
+    for (i = 0; i < b.length; i++) if (b[i]) {
+      on[b[i]]++; c = xy(i);
+      s += '<g transform="translate(' + c[0] + ' ' + c[1] + ')"><use href="#s' + b[i] + '"' +
+        (fresh && m && i === m[1] ? ' class="drop"' : '') + '/></g>';
+    }
+    if (m && !pass) {
+      c = xy(m[1]);
+      s += '<circle cx="' + c[0] + '" cy="' + c[1] + '" r="6.4" fill="#D9483C"/>';
+    }
+    $('stones').innerHTML = s;
+    for (i = 0; i < at; i++) if (g.moves[i][1] < n * n) put[g.moves[i][0]]++;
+    $('cB').textContent = t('cap', { n: put.W - on.W });
+    $('cW').textContent = t('cap', { n: put.B - on.B });
+    $('pB').classList.toggle('turn', !!m && m[0] === 'B');
+    $('pW').classList.toggle('turn', !!m && m[0] === 'W');
+    var N = g.moves.length;
+    $('count').textContent = pass ? at + ' · ' + T.pass : at + ' / ' + N;
+    $('slider').value = at;
+    $('slider').style.setProperty('--p', at / N * 100 + '%');
+    $('first').disabled = $('prev').disabled = at === 0;
+    $('next').disabled = $('last').disabled = at === N;
+  }
+  function go(n) {
+    var next = Math.max(0, Math.min(g.moves.length, n)), fresh = next === at + 1;
+    at = next; draw(fresh);
+  }
+  function stop() { clearInterval(timer); timer = 0; button(); }
+  function button() {
+    $('play').innerHTML = timer ? PAUSE : PLAY;
+    $('play').setAttribute('aria-label', timer ? T.pause : T.play);
+  }
+  function user(n) { stop(); go(n); }
+  $('play').onclick = function () {
+    if (timer) return stop();
+    if (at === g.moves.length) go(0);
+    timer = setInterval(function () { go(at + 1); if (at === g.moves.length) stop(); }, 650);
+    button();
+  };
+
+  /* SGF sonucu ("B+7.5", "W+R") cumleye; taninmayan oldugu gibi. */
+  function result(r) {
+    var m = /^([BW])\+(.*)$/i.exec(r);
+    if (/^(0|draw|jigo)$/i.test(r)) return T.draw;
+    if (!m) return r;
+    var w = m[1].toUpperCase(), a = { w: T[w], l: T[w === 'B' ? 'W' : 'B'], n: num(m[2]) };
+    if (/^r(esign)?$/i.test(m[2])) return t('resign', a);
+    if (/^t(ime)?$/i.test(m[2])) return t('time', a);
+    if (/^\d+(\.\d+)?$/.test(m[2])) return t('points', a);
+    return m[2] ? r : t('won', a);
+  }
+
+  function open() {
+    if (timer) stop();
+    try {
+      g = KentoMac.decode(location.hash.slice(1));
+      all = KentoMac.boards(g);
+    } catch (e) {
+      g = null; $('game').hidden = true; $('bad').hidden = false;
+      return;
+    }
+    $('bad').hidden = true; $('game').hidden = false;
+    $('nB').textContent = g.blackName || T.B;
+    $('nW').textContent = g.whiteName || T.W;
+    $('result').textContent = result(g.result); $('result').hidden = !g.result;
+    $('meta').textContent = [g.size + '×' + g.size, t('moves', { n: g.moves.length }), t('komi', { n: num(g.komi) })]
+      .concat(g.handicap > 1 ? [t('handicap', { n: g.handicap })] : []).join(' · ');
+    document.title = $('nB').textContent + ' – ' + $('nW').textContent;
+    $('slider').max = g.moves.length;
+    surface(); button();
+    at = g.moves.length; draw(false);
+  }
+
+  $('first').onclick = function () { user(0); };
+  $('prev').onclick = function () { user(at - 1); };
+  $('next').onclick = function () { user(at + 1); };
+  $('last').onclick = function () { user(g.moves.length); };
+  $('slider').oninput = function () { user(+this.value); };
+  /* Tahtanin sagina dokunmak ileri, soluna dokunmak geri. */
+  $('board').onclick = function (e) {
+    var r = this.getBoundingClientRect();
+    user(at + (e.clientX - r.left > r.width / 2 ? 1 : -1));
+  };
+  document.addEventListener('keydown', function (e) {
+    if (!g || e.target === $('slider') || e.metaKey || e.ctrlKey || e.altKey) return;
+    if (e.key === 'ArrowLeft') user(at - 1);
+    else if (e.key === 'ArrowRight') user(at + 1);
+    else if (e.key === 'Home') user(0);
+    else if (e.key === 'End') user(g.moves.length);
+    else return;
+    e.preventDefault();
+  });
+  $('sgf').onclick = function () {
+    var url = URL.createObjectURL(new Blob([KentoMac.sgf(g)], { type: 'application/x-go-sgf' }));
+    var a = document.createElement('a');
+    a.href = url; a.download = 'kento.sgf';
+    document.body.appendChild(a); a.click(); a.remove();
+    setTimeout(function () { URL.revokeObjectURL(url); }, 10000);
+  };
+  window.addEventListener('hashchange', open);
+  open();
+})();
+</script>
+</body>
+</html>
